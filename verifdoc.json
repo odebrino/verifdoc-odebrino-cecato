@@ -1,0 +1,47 @@
+{
+  "groupe": 2,
+  "binome": [
+    {
+      "nom": "Rafael Ode Brino",
+      "emails_git": [
+        "181669685+odebrino@users.noreply.github.com"
+      ],
+      "compte": "odebrino"
+    },
+    {
+      "nom": "Felipe Cecato",
+      "emails_git": [
+        "108101515+FelipeCecato@users.noreply.github.com"
+      ],
+      "compte": "FelipeCecato"
+    }
+  ],
+  "bibliotheque": "uncertainties",
+  "version_bibliotheque": "3.2.3",
+  "modeles": [
+    {
+      "role": "generation",
+      "nom": "qwen3:1.7b",
+      "source": "Ollama",
+      "quantification": "Q4_K_M",
+      "licence": "Apache-2.0",
+      "ouverture": "poids ouverts"
+    },
+    {
+      "role": "encodeur",
+      "nom": "intfloat/multilingual-e5-small",
+      "source": "Hugging Face",
+      "licence": "MIT",
+      "ouverture": "poids ouverts"
+    },
+    {
+      "role": "lora",
+      "nom": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "source": "Hugging Face",
+      "licence": "Apache-2.0",
+      "ouverture": "poids ouverts, données et code d entraînement publiés"
+    }
+  ],
+  "materiel": "Arch Linux, Intel Core i9-13900H, 15.3 GiB usable RAM, NVIDIA GeForce RTX 4060 Laptop GPU",
+  "reproduction": "python scripts/reproduire.py --rapide"
+}
