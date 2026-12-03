@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern,microtype,booktabs,tabularx,amsmath}
+\usepackage{lmodern,microtype,booktabs,tabularx}
 \usepackage[a4paper,left=22mm,right=22mm,top=18mm,bottom=19mm,footskip=10mm]{geometry}
 \usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
@@ -23,30 +23,47 @@
 {\large\itshape A documentation assistant for uncertainties}\par
 \vspace{4pt}
 Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
-{\small Group 2 \enspace$\cdot$\enspace 3 December 2026}\par
+{\small Group 2 \enspace$\cdot$\enspace \api{uncertainties} 3.2.3 \enspace$\cdot$\enspace 3 December 2026}\par
 {\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
-{\small Commits before this revision: Rafael 2, Felipe 0.}
+{\small Commits before this revision: Rafael 3, Felipe 0.}
 \end{center}
 
 \section{Measurement uncertainty}
-The Python library \api{uncertainties} (v3.2.3) propagates measurement uncertainty through calculations and tracks shared sources of error. VérifDoc will answer questions in French, cite the relevant documentation and check that generated Python code preserves these dependencies.
+The library uses first-order error propagation to calculate standard deviations. It tracks shared errors, such as a calibration offset common to two range sensors. In a Python trial, \api{uncertainties.ufloat} represented the offset once for both readings. Treating the readings as independent raised the uncertainty of their difference from $0.283$ to $0.762$~m. \api{uncertainties.covariance\_matrix} returned their shared covariance of $0.25$~m$^2$. \api{uncertainties.correlated\_values} reconstructed the readings from their means and covariance matrix and recovered the original uncertainty.
 
-Consider two range readings of 12 and 9 metres. Each has independent noise with standard deviation $0.20$~m. Both share a zero-mean calibration offset with standard deviation $0.50$~m. We can check the package against a physical prediction: subtracting the readings cancels the shared offset.
+Two plausible requests concern entering and combining readings. Can \api{ufloat} accept a \api{covariance=} keyword? Can \api{uncertainties.merge\_measurements} combine two readings?
 
-\api{uncertainties.ufloat} let us represent the offset once and reuse it in both readings. The difference was $3.00\pm0.283$~m. Treating the readings as independent while preserving their individual variances inflated the uncertainty to $0.762$~m. \api{uncertainties.covariance\_matrix} returned diagonal entries of $0.29$~m$^2$ and off-diagonal entries of $0.25$~m$^2$. With \api{uncertainties.correlated\_values}, reconstructing the readings from their means and that matrix recovered the expected standard deviation:
-\[
-  \sigma_{x-y}=\sqrt{\operatorname{Var}(x)+\operatorname{Var}(y)-2\operatorname{Cov}(x,y)}
-              =\sqrt{0.29+0.29-2(0.25)}\;\mathrm{m}.
-\]
+\section{Work schedule}
+Dates are in December. A denotes Rafael and B denotes Felipe. Result files are in \api{resultats/}.
 
-Two plausible questions about missing features follow from this example. Does \api{ufloat} accept a \api{covariance=} keyword for a shared offset? Can \api{uncertainties.merge\_measurements} combine two readings?
-
+{\small\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}c l c L{34mm}L{27mm}Y@{}}
+\toprule
+Lot & Date & Lead & Task & File or tag & Completion criterion \\
+\midrule
+0 & 3 & A+B & Explore the API and submit the plan. & \texttt{plan/} PDF & Both authors commit. Submit PDF and URL by noon. \\
+1 & 3--5 & A & Prepare corpus, 20 questions and 8 tasks. & \texttt{data/SOURCES.md} & Count symbols, words and tokens. B checks evidence and tests. \\
+1 & 3--5 & B & Write 20 questions and 7 tasks. Assemble datasets. & \texttt{v0.1} & A checks labels and tests. 40 questions, 15 tasks (5 hard), 150/30 LoRA items and 10 security cases. \\
+2 & 4--5 & A & Compare two tokenizers on docs, French and code. & \texttt{v0.1} (5 Dec) & Record token ratios, three splits and five-passage prompt cost. \\
+2 & 5--6 & B & Score perplexity and API name pairs. & \texttt{ppl.jsonl} & Score 5,000 tokens per category and 20 pairs. Hand-check three tokens. \\
+3 & 6--8 & A & Test four temperatures and Q4/Q8 inference. & \texttt{taches.jsonl} & Run 15 tasks, five trials each per temperature. Tabulate pass rates, memory, throughput and latency. \\
+3 & 6--8 & B & Train and evaluate the JSON adapter. & \texttt{format.jsonl} & Check parameter count, losses, JSON validity and real symbols on 30 held-out prompts. \\
+4 & 7--8 & B & Compare two chunkings with BM25, dense retrieval and RRF. & \texttt{v0.2} (8 Dec) & Save top ten hits. Report recall@1/5 and MRR by question type. \\
+4 & 8--10 & A & Compare plain and retrieval-assisted generation. & \texttt{generation.jsonl} & Test four passage counts. Grade 20 answers per configuration and score citations, refusals, symbols and latency. \\
+5 & 8--10 & B & Connect search, signature, member listing and execution. & \texttt{v0.3} (10 Dec) & A pilot task finishes within the step cap with a complete tool trace. \\
+5 & 10--12 & A & Replay plain, RAG and agent solutions. & \texttt{taches.jsonl} & Run 15 tasks five times per configuration. Report pass@1, pass$^5$, steps and latency. \\
+6 & 8--11 & A & Model threats and implement isolation. & \texttt{sandbox.py} & Verify timeout, import restrictions, output cap and environment isolation. \\
+6 & 10--12 & B & Evaluate defenses and legitimate-task blocking. & \texttt{attaques.jsonl} & Compare success and latency across 10 cases, four categories and three document injections. \\
+7 & 12--14 & A+B & Analyse failures and reproduce the report. & \texttt{v1.0} (14 Dec) & Explain 15 failures, link recommendation to results and regenerate tables in under five minutes. \\
+\bottomrule
+\end{tabularx}\par}
+\newpage
 \section{Experimental hypotheses}
-The following are AI-proposed working predictions. The team will formulate and record its own hypotheses in the decision journal before running the comparisons.
+The three working hypotheses below are AI proposals pending team revision.
 
 \prediction{H1}{With decoding fixed, LoRA will produce valid JSON with all three required fields (\api{reponse}, \api{symboles}, \api{code}) on at least six more of the 30 held-out prompts than the base model.}
 \prediction{H2}{Given identical symbol passages, multilingual dense retrieval will rank the annotated symbol in the top five for at least one more of six French paraphrases than BM25. Each paraphrase omits the API name.}
-\prediction{H3}{On the five difficult tasks, the agent will pass at least one more task on its first attempt than single-shot RAG. Both will use the same model, quantization and hidden tests. We will inspect the recorded tool calls.}
+\prediction{H3}{On the five difficult tasks, the agent will pass at least one more task on its first attempt than single-shot RAG. Both will use the same model, quantization and hidden tests.}
 
 \section{Models and equipment}
 Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB of usable RAM and an RTX 4060 Laptop GPU. We will load one model at a time and measure peak memory separately from the weight sizes below.
@@ -56,42 +73,9 @@ Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB 
 \toprule
 Model & License and access & Role and weight estimate \\
 \midrule
-Qwen3-1.7B & Apache 2.0, open weights & Generation and tool calls in Ollama. Installed Q4 layer: 1.36 GB. Q8 estimate: about 2 GB.\\[2pt]
+Qwen3-1.7B & Apache 2.0, open weights & Generation and tool calls in Ollama. Installed Q4 layer uses 1.36 GB. Q8 weights require about 2 GB.\\[2pt]
 multilingual-e5-small & MIT, open weights & Retrieves English passages for French queries. Local checkpoint: 0.47 GB.\\[2pt]
 SmolLM2-360M-Instruct & Apache 2.0, open weights, training code and data & Log-probability scoring and local LoRA training for JSON output. About 0.72 GB of 16-bit base weights.\\
-\bottomrule
-\end{tabularx}\par}
-
-\newpage
-\section{Work schedule}
-Dates refer to December 2026. A denotes Rafael and B denotes Felipe. Result filenames refer to \api{resultats/} unless a different directory is given.
-
-{\small\renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\linewidth}{@{}c l c Y L{30mm}@{}}
-\toprule
-Lot & Date & Lead & Task and completion criterion & Output \\
-\midrule
-0 & 3 & A+B & Explore the API and submit the plan. By noon, both have committed, the PDF is in Git and on the platform, and the URL is in the instructor's form. & \texttt{plan/} PDF\\
-\addlinespace[3pt]
-1 & 3--5 & A & Clean the corpus, record licenses and count symbols, words and tokens. Write 20 questions and 8 tasks for B to verify. & \texttt{data/corpus/}, \texttt{data/SOURCES.md}\\
-1 & 3--5 & B & Write 20 questions and 7 tasks for A to verify. Check all type quotas, 5 difficult tasks, 150/30 LoRA examples and 10 security cases. & \texttt{data/*.jsonl}, \texttt{data/lora/}\\
-\addlinespace[3pt]
-2 & 4--5 & A & Compare Qwen and SmolLM tokenizers on English docs, French and Python. Report tokens per word and character, three splits and the cost of a five-passage prompt. & Tokenizer table, \texttt{v0.1} (5 Dec)\\
-2 & 5--6 & B & Score perplexity on 5,000 tokens per category and compare 20 real/invented API pairs. Check a three-token calculation by hand. & \texttt{ppl.jsonl}, \texttt{vrai\_faux.jsonl}\\
-\addlinespace[3pt]
-3 & 6--8 & A & Run 15 tasks at four temperatures with five trials each. Compare Q4/Q8 on throughput, memory, latency and pass@1. Plot pass@1 and pass@5 by temperature. & \texttt{taches.jsonl}, decoding curves\\
-3 & 6--8 & B & Fit the JSON adapter and review 30 examples. Check parameter count and losses. Score format and real symbols before and after tuning on 30 held-out prompts. & \texttt{format.jsonl}, \texttt{v0.2} (8 Dec)\\
-\addlinespace[3pt]
-4 & 7--8 & B & Index symbols and overlapping windows. Compare BM25, dense retrieval and RRF. Save the top ten, recall@1/5 and MRR by type. & \texttt{recherche.jsonl}, first table at \texttt{v0.2}\\
-4 & 8--10 & A & Compare plain and retrieval-assisted answers. Test four passage counts. Grade 20 answers per configuration and score citations, symbols, refusals and latency. & \texttt{generation.jsonl}, retrieval curve\\
-\addlinespace[3pt]
-5 & 8--10 & B & Connect search, signature lookup, member listing and isolated execution. Solve a pilot task within the step limit and record every tool call. & Agent and traces, \texttt{v0.3} (10 Dec)\\
-5 & 10--12 & A & Replay plain, single-shot RAG and agent solutions against hidden tests. Use $15\times5$ trials per configuration and report pass@1, pass$^5$, steps and latency. & \texttt{taches.jsonl}\\
-\addlinespace[3pt]
-6 & 8--11 & A & Write the threat model. Verify restricted imports, timeout, output cap and environment isolation on the reference machine. & Threat model, sandbox code\\
-6 & 10--12 & B & Evaluate 10 cases in at least four categories, including three document injections. Compare success rate, latency and legitimate tasks blocked with defenses on and off. & \texttt{attaques.jsonl}\\
-\addlinespace[3pt]
-7 & 12--14 & A+B & Explain 15 failures, support the recommendation with measurements, regenerate report tables in under five minutes and check the release. & \texttt{rapport/} PDF, \texttt{v1.0} (14 Dec)\\
 \bottomrule
 \end{tabularx}\par}
 
