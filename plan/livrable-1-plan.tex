@@ -25,7 +25,7 @@
 Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
 {\small Group 2 \enspace$\cdot$\enspace \api{uncertainties} 3.2.3 \enspace$\cdot$\enspace 3 December 2026}\par
 {\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
-{\small Commits before this revision: Rafael 4, Felipe 0.}
+{\small Non-merge commits before this revision: Rafael 5, Felipe 1.}
 \end{center}
 
 \section{Measurement uncertainty}
@@ -59,11 +59,11 @@ Lot & Date & Lead & Task & File or tag & Completion criterion \\
 \end{tabularx}\par}
 \newpage
 \section{Experimental hypotheses}
-The three working hypotheses below are AI proposals pending team revision.
+The following AI-drafted predictions use the course evaluator's scoring rules.
 
-\prediction{H1}{With decoding fixed, LoRA will produce valid JSON with all three required fields (\api{reponse}, \api{symboles}, \api{code}) on at least six more of the 30 held-out prompts than the base model.}
-\prediction{H2}{Given identical symbol passages, multilingual dense retrieval will rank the annotated symbol in the top five for at least one more of six English paraphrases than BM25. Each paraphrase omits the API name.}
-\prediction{H3}{On the five difficult tasks, the agent will pass at least one more task on its first attempt than single-shot RAG. Both will use the same model, quantization and hidden tests.}
+\prediction{H1}{On the same 30 held-out prompts, the LoRA adapter will produce at least six more valid JSON responses than the base model at fixed decoding settings. A response passes if it parses as an object with \api{reponse}, \api{code} and a list-valued \api{symboles}.}
+\prediction{H2}{On six English questions that omit the API name, multilingual-e5-small will retrieve the annotated evidence in its top five passages for at least one more question than BM25. Both search the same symbol-level passages.}
+\prediction{H3}{On five difficult tasks with five attempts each, the agent will pass the hidden tests on at least five more attempts out of 25 than single-shot RAG, a 20-percentage-point gain in estimated pass@1. Both use the same generator, quantization and decoding settings.}
 
 \section{Models and equipment}
 Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB of usable RAM and an RTX 4060 Laptop GPU. We will load one model at a time and measure peak memory separately from the weight sizes below.
