@@ -29,5 +29,4 @@ The course kit provides the documentation extract in `data/corpus/`, the extract
 
 Original project code is licensed under MIT. The library documentation is distributed under its upstream license, included in `data/`. The supplied course utilities retain their original notices.
 
-
-
+Project made with help of OpenAI Codex
