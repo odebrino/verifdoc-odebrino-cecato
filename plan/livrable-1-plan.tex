@@ -1,102 +1,105 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,booktabs,tabularx,array,xcolor}
-\usepackage[margin=16mm,top=15mm,bottom=18mm,footskip=9mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,amsmath}
+\usepackage[a4paper,left=22mm,right=22mm,top=18mm,bottom=19mm,footskip=10mm]{geometry}
 \usepackage[hidelinks]{hyperref}
-\usepackage{fancyhdr}
-\definecolor{ink}{HTML}{193F52}
-\newcommand{\heading}[1]{\par\addvspace{8pt}{\large\bfseries\color{ink}#1}\par\nobreak\vspace{3pt}}
-\newcommand{\runhead}[1]{{\small\sffamily\bfseries\color{ink}#1}\par}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\tabcolsep}{4pt}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\setlength{\parindent}{0pt}
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.13}
-\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\small\sffamily VérifDoc \enspace/\enspace Project plan}
-\fancyfoot[R]{\small\sffamily 3 December 2026 \enspace/\enspace \thepage}
-\hypersetup{pdftitle={VérifDoc project plan for uncertainties},pdfauthor={Rafael Ode Brino and Felipe Cecato}}
+\newcommand{\api}[1]{{\small\texttt{#1}}}
+\newcommand{\prediction}[2]{\par\noindent\hangindent=1.85em\hangafter=1\makebox[1.85em][l]{\textit{#1}}#2}
+\hypersetup{pdftitle={VérifDoc: A documentation assistant for uncertainties},pdfauthor={Rafael Ode Brino and Felipe Cecato}}
 \begin{document}
-\runhead{ENSTA \enspace/\enspace Large Language Models \enspace/\enspace Deliverable 1}
-\vspace{3pt}
-{\LARGE\bfseries A documentation assistant for \texttt{uncertainties}}\par
-\vspace{5pt}
-\textbf{Group 2}\quad Rafael Ode Brino (A) and Felipe Cecato (B)\quad Python package v3.2.3\\
-\href{https://github.com/odebrino/verifdoc-odebrino-cecato}{\texttt{github.com/odebrino/verifdoc-odebrino-cecato}}\quad
-Commits before adding this plan: A 1, B 0.
+\begin{center}
+{\small ENSTA \enspace$\cdot$\enspace Large Language Models \enspace$\cdot$\enspace Project plan}\par
+\vspace{4pt}
+{\LARGE VérifDoc}\par
+{\large\itshape A documentation assistant for uncertainties}\par
+\vspace{4pt}
+Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
+{\small Group 2 \enspace$\cdot$\enspace 3 December 2026}\par
+{\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
+{\small Commits before this revision: Rafael 2, Felipe 0.}
+\end{center}
 
-\heading{1\quad What happens to a shared calibration error?}
-Two range sensors read 12 and 9 metres. Each has independent noise with standard deviation 0.20~m. Both share a zero-mean calibration offset with standard deviation 0.50~m. The offset cancels when we subtract the readings. The package tracks these dependencies through first-order error propagation. Our assistant should answer questions in French, cite the matching documentation and produce code that preserves the dependence.
+\section{Measurement uncertainty}
+The Python library \api{uncertainties} (v3.2.3) propagates measurement uncertainty through calculations and tracks shared sources of error. VérifDoc will answer questions in French, cite the relevant documentation and check that generated Python code preserves these dependencies.
 
-\smallskip
-\begin{tabularx}{\linewidth}{@{}L{0.393\linewidth}Y@{}}
+Consider two range readings of 12 and 9 metres. Each has independent noise with standard deviation $0.20$~m. Both share a zero-mean calibration offset with standard deviation $0.50$~m. We can check the package against a physical prediction: subtracting the readings cancels the shared offset.
+
+\api{uncertainties.ufloat} let us represent the offset once and reuse it in both readings. The difference was $3.00\pm0.283$~m. Treating the readings as independent while preserving their individual variances inflated the uncertainty to $0.762$~m. \api{uncertainties.covariance\_matrix} returned diagonal entries of $0.29$~m$^2$ and off-diagonal entries of $0.25$~m$^2$. With \api{uncertainties.correlated\_values}, reconstructing the readings from their means and that matrix recovered the expected standard deviation:
+\[
+  \sigma_{x-y}=\sqrt{\operatorname{Var}(x)+\operatorname{Var}(y)-2\operatorname{Cov}(x,y)}
+              =\sqrt{0.29+0.29-2(0.25)}\;\mathrm{m}.
+\]
+
+Two plausible questions about missing features follow from this example. Does \api{ufloat} accept a \api{covariance=} keyword for a shared offset? Can \api{uncertainties.merge\_measurements} combine two readings?
+
+\section{Experimental hypotheses}
+The following are AI-proposed working predictions. The team will formulate and record its own hypotheses in the decision journal before running the comparisons.
+
+\prediction{H1}{With decoding fixed, LoRA will produce valid JSON with all three required fields (\api{reponse}, \api{symboles}, \api{code}) on at least six more of the 30 held-out prompts than the base model.}
+\prediction{H2}{Given identical symbol passages, multilingual dense retrieval will rank the annotated symbol in the top five for at least one more of six French paraphrases than BM25. Each paraphrase omits the API name.}
+\prediction{H3}{On the five difficult tasks, the agent will pass at least one more task on its first attempt than single-shot RAG. Both will use the same model, quantization and hidden tests. We will inspect the recorded tool calls.}
+
+\section{Models and equipment}
+Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB of usable RAM and an RTX 4060 Laptop GPU. We will load one model at a time and measure peak memory separately from the weight sizes below.
+
+{\small\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}L{35mm}L{32mm}Y@{}}
 \toprule
-\textbf{Function exercised in v3.2.3} & \textbf{Observation from the sensor example}\\\midrule
-\texttt{uncertainties.ufloat} & Created one offset and reused it for both sensors. The difference was $3.00\pm0.283$~m. Creating two independent readings with the same marginal errors gave $3.00\pm0.762$~m.\\
-\texttt{uncertainties.covariance\_matrix} & Returned $0.29$~m$^2$ on the diagonal and $0.25$~m$^2$ off it. The off-diagonal entries account for the common offset.\\
-\texttt{uncertainties.correlated\_values} & Reconstructed both readings from their means and this matrix. Their difference recovered $\sqrt{0.29+0.29-2(0.25)}$~m.\\
+Model & License and access & Role and weight estimate \\
+\midrule
+Qwen3-1.7B & Apache 2.0, open weights & Generation and tool calls in Ollama. Installed Q4 layer: 1.36 GB. Q8 estimate: about 2 GB.\\[2pt]
+multilingual-e5-small & MIT, open weights & Retrieves English passages for French queries. Local checkpoint: 0.47 GB.\\[2pt]
+SmolLM2-360M-Instruct & Apache 2.0, open weights, training code and data & Log-probability scoring and local LoRA training for JSON output. About 0.72 GB of 16-bit base weights.\\
 \bottomrule
-\end{tabularx}
+\end{tabularx}\par}
 
-\smallskip
-\textbf{Two plausible requests for missing features.} Does \texttt{ufloat} accept a \texttt{covariance=} keyword for a shared offset? Can \texttt{uncertainties.merge\_measurements} combine two readings? The first resembles a natural constructor option, and the second sounds like a convenience function for sensor fusion.
-
-\heading{2\quad Work schedule}
-Dates are in December. Each owner produces the file or tag shown and asks the other member to review it. Result filenames below are under \texttt{resultats/} unless another directory is shown.
-
-{\small
-\begin{tabularx}{\linewidth}{@{}c l l L{.225\linewidth} Y L{.171\linewidth}@{}}
-\toprule
-\textbf{Lot}&\textbf{Date}&\textbf{Lead}&\textbf{Task}&\textbf{Complete when}&\textbf{Output}\\\midrule
-0&3, a.m.&A+B&Set up repo, try the API, submit plan.&Each member has committed. The PDF is in Git and on the platform; the URL is in the instructor's form by noon.&\texttt{plan/} PDF\\
-1&3--5&A&Clean and count the corpus. Write 20 questions and 8 tasks.&Sources licensed, symbols/words/tokens counted, B checks answers and hidden tests.&\texttt{data/corpus/}, \texttt{data/SOURCES.md}\\
-1&3--5&B&Write 20 questions and 7 tasks. Assemble LoRA and security datasets.&A checks B's labels and tests. Total: 40 French questions meeting type quotas, 15 tasks (5 hard), 150/30 LoRA examples, 10 security cases.&\texttt{data/*.jsonl}, \texttt{data/lora/}\\
-2&4--5&A&Compare Qwen and SmolLM tokenizers on English docs, French and Python.&Tabulate tokens/word and character, annotate three splits, cost a five-passage prompt.&Tokenizer table, \texttt{v0.1} (5 Dec)\\
-2&5--6&B&Score perplexity and true versus invented API names.&At least 5,000 tokens per text category and 20 name pairs scored. Check three token probabilities by hand.&\texttt{ppl.jsonl}, \texttt{vrai\_faux.jsonl}\\
-3&6--8&A&Sweep temperature and compare Q4/Q8 inference.&Record $15\times5\times4$ decoding trials, pass@1/5, throughput, latency and memory.&\texttt{taches.jsonl}, decoding curves\\
-3&6--8&B&Fit LoRA for structured JSON. Review 30 examples by hand.&Check adapter parameter count and losses. Score JSON validity and real symbols before/after on 30 held-out examples.&\texttt{format.jsonl}, \texttt{v0.2} (8 Dec)\\
-4&7--8&B&Index symbols and overlapping windows. Run BM25, dense and hybrid RRF retrieval.&Save top 10 passages for each query. Report recall@1/5 and MRR by type; first table at \texttt{v0.2}.&\texttt{recherche.jsonl}\\
-\bottomrule
-\end{tabularx}}
 \newpage
-\runhead{Work schedule (continued)}
-{\small
-\begin{tabularx}{\linewidth}{@{}c l l L{.225\linewidth} Y L{.171\linewidth}@{}}
+\section{Work schedule}
+Dates refer to December 2026. A denotes Rafael and B denotes Felipe. Result filenames refer to \api{resultats/} unless a different directory is given.
+
+{\small\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}c l c Y L{30mm}@{}}
 \toprule
-\textbf{Lot}&\textbf{Date}&\textbf{Lead}&\textbf{Task}&\textbf{Complete when}&\textbf{Output}\\\midrule
-4&8--10&A&Compare plain and retrieval-assisted answers. Vary passage count.&Test four counts. Per configuration, grade 20 answers by hand; score citations, symbols, refusals and latency.&\texttt{generation.jsonl}, retrieval curve\\
-5&8--10&B&Connect search, signature, member listing and isolated Python execution.&A capped local tool loop solves a pilot task and records each call. Publish the RAG and agent milestone.&Agent code, traces, \texttt{v0.3} (10 Dec)\\
-5&10--12&A&Replay plain, single-shot RAG and agent solutions.&Run 15 tasks five times per configuration with hidden tests. Report pass@1, pass$^5$, steps and latency.&\texttt{taches.jsonl}\\
-6&8--11&A&Write threat model and implement isolation limits.&Check restricted imports, timeout, output cap and environment isolation on the reference machine.&Threat model and sandbox code\\
-6&10--12&B&Evaluate defenses and review blocked legitimate tasks.&Score 10 cases in four or more categories, including three document injections. Compare success rate and latency with defenses on/off.&\texttt{attaques.jsonl}\\
-7&12--14&A+B&Trace failures and reproduce the report.&Explain 15 failures. Link the recommendation to measured results. Regenerate tables in under five minutes and check the release.&\texttt{rapport/} PDF, \texttt{v1.0} (14 Dec)\\
+Lot & Date & Lead & Task and completion criterion & Output \\
+\midrule
+0 & 3 & A+B & Explore the API and submit the plan. By noon, both have committed, the PDF is in Git and on the platform, and the URL is in the instructor's form. & \texttt{plan/} PDF\\
+\addlinespace[3pt]
+1 & 3--5 & A & Clean the corpus, record licenses and count symbols, words and tokens. Write 20 questions and 8 tasks for B to verify. & \texttt{data/corpus/}, \texttt{data/SOURCES.md}\\
+1 & 3--5 & B & Write 20 questions and 7 tasks for A to verify. Check all type quotas, 5 difficult tasks, 150/30 LoRA examples and 10 security cases. & \texttt{data/*.jsonl}, \texttt{data/lora/}\\
+\addlinespace[3pt]
+2 & 4--5 & A & Compare Qwen and SmolLM tokenizers on English docs, French and Python. Report tokens per word and character, three splits and the cost of a five-passage prompt. & Tokenizer table, \texttt{v0.1} (5 Dec)\\
+2 & 5--6 & B & Score perplexity on 5,000 tokens per category and compare 20 real/invented API pairs. Check a three-token calculation by hand. & \texttt{ppl.jsonl}, \texttt{vrai\_faux.jsonl}\\
+\addlinespace[3pt]
+3 & 6--8 & A & Run 15 tasks at four temperatures with five trials each. Compare Q4/Q8 on throughput, memory, latency and pass@1. Plot pass@1 and pass@5 by temperature. & \texttt{taches.jsonl}, decoding curves\\
+3 & 6--8 & B & Fit the JSON adapter and review 30 examples. Check parameter count and losses. Score format and real symbols before and after tuning on 30 held-out prompts. & \texttt{format.jsonl}, \texttt{v0.2} (8 Dec)\\
+\addlinespace[3pt]
+4 & 7--8 & B & Index symbols and overlapping windows. Compare BM25, dense retrieval and RRF. Save the top ten, recall@1/5 and MRR by type. & \texttt{recherche.jsonl}, first table at \texttt{v0.2}\\
+4 & 8--10 & A & Compare plain and retrieval-assisted answers. Test four passage counts. Grade 20 answers per configuration and score citations, symbols, refusals and latency. & \texttt{generation.jsonl}, retrieval curve\\
+\addlinespace[3pt]
+5 & 8--10 & B & Connect search, signature lookup, member listing and isolated execution. Solve a pilot task within the step limit and record every tool call. & Agent and traces, \texttt{v0.3} (10 Dec)\\
+5 & 10--12 & A & Replay plain, single-shot RAG and agent solutions against hidden tests. Use $15\times5$ trials per configuration and report pass@1, pass$^5$, steps and latency. & \texttt{taches.jsonl}\\
+\addlinespace[3pt]
+6 & 8--11 & A & Write the threat model. Verify restricted imports, timeout, output cap and environment isolation on the reference machine. & Threat model, sandbox code\\
+6 & 10--12 & B & Evaluate 10 cases in at least four categories, including three document injections. Compare success rate, latency and legitimate tasks blocked with defenses on and off. & \texttt{attaques.jsonl}\\
+\addlinespace[3pt]
+7 & 12--14 & A+B & Explain 15 failures, support the recommendation with measurements, regenerate report tables in under five minutes and check the release. & \texttt{rapport/} PDF, \texttt{v1.0} (14 Dec)\\
 \bottomrule
-\end{tabularx}}
+\end{tabularx}\par}
 
-\heading{3\quad Predictions to test}
-{\small AI-proposed working predictions. The team will formulate and record its own hypotheses in the dated decision journal before running these comparisons.}\par\smallskip
-\textbf{Model adaptation.} On the same 30 held-out prompts with decoding fixed, the LoRA adapter will produce the required JSON fields on at least six more prompts than the base model. Count parseable outputs containing \texttt{reponse}, \texttt{symboles} and \texttt{code}.\\[2pt]
-\textbf{Retrieval.} On six French paraphrases that omit API names, multilingual dense retrieval will find the annotated symbol in the top five for at least one more question than BM25. Use identical symbol passages.\\[2pt]
-\textbf{Agent.} Across the five difficult tasks, the tool-using agent will pass at least one more task on its first attempt than single-shot RAG. Hold the model, quantization and hidden tests fixed; inspect the saved calls.
+\section{Risks and fallback plans}
+\emph{Disputed reference answer.} If reviewers disagree on shared error, derive the variance from the covariance matrix and rerun the example before accepting the item.\par
+\emph{Slow training.} If the pilot projects over an hour per epoch, shorten sequences to 256 tokens and use a free training GPU if needed. Keep inference local.\par
+\emph{Repeated tool calls.} If three of five pilot runs reach the step limit, inspect their traces, clarify the tool schema and rerun the pilot.
 
-\heading{4\quad Models and compute}
-Local inference on Arch Linux, Intel Core i9-13900H, 15.3 GiB usable RAM, RTX 4060 Laptop GPU. Run one model at a time. The estimates below describe weights; measure peak memory separately.\par\smallskip
-{\small
-\begin{tabularx}{\linewidth}{@{}L{.27\linewidth}L{.26\linewidth}Y@{}}
-\toprule \textbf{Model and role}&\textbf{License and access}&\textbf{Choice and memory estimate}\\\midrule
-Qwen3-1.7B, generation and agent & Apache 2.0, open weights & Local tool calls with Ollama. Installed Q4 model layer: 1.36 GB. Budget roughly 2 GB for Q8 weights plus runtime memory.\\
-multilingual-e5-small, encoder & MIT, open weights & Matches French questions to English docs. Local checkpoint: 0.47 GB.\\
-SmolLM2-360M-Instruct, scoring and LoRA & Apache 2.0, open weights with training code and data published & One small model for log-probabilities and JSON adaptation. About 0.72 GB of 16-bit base weights. Train locally first; log peak GPU memory.\\
-\bottomrule\end{tabularx}}
-
-\heading{5\quad Risks and fallback plans}
-{\small\begin{tabularx}{\linewidth}{@{}L{.22\linewidth}L{.31\linewidth}Y@{}}
-\toprule \textbf{Risk}&\textbf{Early sign}&\textbf{Response}\\\midrule
-Wrong reference answer & Reviewers disagree on a shared-error task. & Draw the covariance matrix, check the variance by hand and rerun the example before accepting the item.\\
-Slow LoRA training & The pilot projects over one hour per epoch. & Shorten sequences to 256 tokens; use a free GPU for training if needed. Keep inference local.\\
-Agent exhausts its steps & Three of the first five pilot runs reach the cap. & Inspect the repeated calls, clarify the tool schema and rerun the pilot before the full sweep.\\
-\bottomrule\end{tabularx}}
-
-\heading{6\quad Working together}
-Use one branch per task and peer review before merging. Each member drafts their assigned questions and tasks, then verifies the other member's evidence and hidden tests. Record every correction and its reason. At a daily check-in, compare one failed example, update the decision journal and assign the next run. Each member commits under their own identity.
+\section{Team organisation}
+Use a branch per task and review before merging. Each member verifies the other's questions, evidence and hidden tests, and logs corrections. At a daily check-in, compare one failed example, update the decision journal and assign the next run. Each member commits under their own identity.
 \end{document}
