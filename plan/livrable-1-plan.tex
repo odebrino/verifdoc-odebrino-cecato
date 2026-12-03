@@ -25,7 +25,7 @@
 Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
 {\small Group 2 \enspace$\cdot$\enspace \api{uncertainties} 3.2.3 \enspace$\cdot$\enspace 3 December 2026}\par
 {\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
-{\small Non-merge commits before this revision: Rafael 6, Felipe 1.}
+{\small Non-merge commits before this revision: Rafael 7, Felipe 1.}
 \end{center}
 
 \section{Measurement uncertainty}
@@ -59,7 +59,7 @@ Lot & Date & Lead & Task & File or tag & Completion criterion \\
 \end{tabularx}\par}
 \newpage
 \section{Experimental hypotheses}
-The following AI-drafted predictions use paired comparisons. We will fix the evaluation items before running either condition and report the observed difference even if it falls below the stated threshold.
+We will test our three hypotheses using paired comparisons. We will fix the evaluation items before running either condition and report the observed difference even if it falls below the stated threshold.
 
 \prediction{H1}{\emph{Learning the response format.} Training on examples of the required JSON structure should reduce omissions such as a missing \api{symboles} list. On the same 30 held-out prompts, SmolLM2 with the LoRA adapter will produce at least six more valid responses than the same model with the adapter disabled. Decoding settings stay fixed. A response passes if it parses as a JSON object containing \api{reponse}, \api{code} and a list-valued \api{symboles}.}
 \prediction{H2}{\emph{Finding a function from a description.} An engineer may describe two readings that share a calibration error without using the word \emph{covariance}. When the question and docstring use different terms, dense retrieval should benefit from their similarity in meaning. On six English paraphrases that omit API names, multilingual-e5-small will place an annotated passage in the top five for at least one more question than BM25. Both search the same symbol-level passages.}

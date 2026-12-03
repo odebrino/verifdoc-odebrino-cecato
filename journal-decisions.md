@@ -19,3 +19,7 @@ Codex read the supplied entries for `ufloat`, `covariance_matrix`, `correlated_v
 The AI-drafted hypotheses in Section 3 predict six additional valid outputs in 30 prompts after adaptation, one additional top-five retrieval in six unnamed-API questions with dense retrieval, and five additional successful agent attempts in 25 trials against single-shot RAG. The five-trial design lets the course evaluator estimate pass@1 from all attempts. These thresholds were specified before evaluation.
 
 Rafael selected the three drafted hypotheses for the plan. To make the comparisons interpretable, each pair of conditions will use the same evaluation items, fixed before either run. Section 3 now explains why adapter training could reduce schema omissions, why paraphrasing could favour dense retrieval, and which errors signature inspection or a trial run could catch.
+
+## 2026-12-03 · Hypotheses adopted for evaluation
+
+Rafael asked that Section 3 present H1–H3 as the hypotheses the team will test. The separate AI-use declaration records how the initial predictions were drafted.
