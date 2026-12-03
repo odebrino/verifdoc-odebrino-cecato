@@ -25,21 +25,21 @@
       "source": "Ollama",
       "quantification": "Q4_K_M",
       "licence": "Apache-2.0",
-      "ouverture": "poids ouverts"
+      "ouverture": "open weights"
     },
     {
-      "role": "encodeur",
+      "role": "encoder",
       "nom": "intfloat/multilingual-e5-small",
       "source": "Hugging Face",
       "licence": "MIT",
-      "ouverture": "poids ouverts"
+      "ouverture": "open weights"
     },
     {
       "role": "lora",
       "nom": "HuggingFaceTB/SmolLM2-360M-Instruct",
       "source": "Hugging Face",
       "licence": "Apache-2.0",
-      "ouverture": "poids ouverts, données et code d entraînement publiés"
+      "ouverture": "open weights with published training data and code"
     }
   ],
   "materiel": "Arch Linux, Intel Core i9-13900H, 15.3 GiB usable RAM, NVIDIA GeForce RTX 4060 Laptop GPU",

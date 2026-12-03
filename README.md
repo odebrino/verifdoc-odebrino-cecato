@@ -2,7 +2,9 @@
 
 Rafael Ode Brino and Felipe Cecato · Group 2 · ENSTA, December 2026
 
-We are building a local assistant that answers French questions about the Python package `uncertainties`, cites the relevant documentation and checks generated code. A motivating case is the difference between two sensor readings that share a calibration error.
+We are building a local assistant that answers questions in English about the Python package `uncertainties`, cites the relevant documentation and checks generated code. A motivating case is the difference between two sensor readings that share a calibration error.
+
+The project uses English for documentation, evaluation questions, prompts, and assistant responses.
 
 ## Project plan
 

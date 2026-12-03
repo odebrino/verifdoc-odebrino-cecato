@@ -25,7 +25,7 @@
 Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
 {\small Group 2 \enspace$\cdot$\enspace \api{uncertainties} 3.2.3 \enspace$\cdot$\enspace 3 December 2026}\par
 {\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
-{\small Commits before this revision: Rafael 3, Felipe 0.}
+{\small Commits before this revision: Rafael 4, Felipe 0.}
 \end{center}
 
 \section{Measurement uncertainty}
@@ -44,7 +44,7 @@ Lot & Date & Lead & Task & File or tag & Completion criterion \\
 0 & 3 & A+B & Explore the API and submit the plan. & \texttt{plan/} PDF & Both authors commit. Submit PDF and URL by noon. \\
 1 & 3--5 & A & Prepare corpus, 20 questions and 8 tasks. & \texttt{data/SOURCES.md} & Count symbols, words and tokens. B checks evidence and tests. \\
 1 & 3--5 & B & Write 20 questions and 7 tasks. Assemble datasets. & \texttt{v0.1} & A checks labels and tests. 40 questions, 15 tasks (5 hard), 150/30 LoRA items and 10 security cases. \\
-2 & 4--5 & A & Compare two tokenizers on docs, French and code. & \texttt{v0.1} (5 Dec) & Record token ratios, three splits and five-passage prompt cost. \\
+2 & 4--5 & A & Compare two tokenizers on API docs, English questions and code. & \texttt{v0.1} (5 Dec) & Record token ratios, three splits and five-passage prompt cost. \\
 2 & 5--6 & B & Score perplexity and API name pairs. & \texttt{ppl.jsonl} & Score 5,000 tokens per category and 20 pairs. Hand-check three tokens. \\
 3 & 6--8 & A & Test four temperatures and Q4/Q8 inference. & \texttt{taches.jsonl} & Run 15 tasks, five trials each per temperature. Tabulate pass rates, memory, throughput and latency. \\
 3 & 6--8 & B & Train and evaluate the JSON adapter. & \texttt{format.jsonl} & Check parameter count, losses, JSON validity and real symbols on 30 held-out prompts. \\
@@ -62,7 +62,7 @@ Lot & Date & Lead & Task & File or tag & Completion criterion \\
 The three working hypotheses below are AI proposals pending team revision.
 
 \prediction{H1}{With decoding fixed, LoRA will produce valid JSON with all three required fields (\api{reponse}, \api{symboles}, \api{code}) on at least six more of the 30 held-out prompts than the base model.}
-\prediction{H2}{Given identical symbol passages, multilingual dense retrieval will rank the annotated symbol in the top five for at least one more of six French paraphrases than BM25. Each paraphrase omits the API name.}
+\prediction{H2}{Given identical symbol passages, multilingual dense retrieval will rank the annotated symbol in the top five for at least one more of six English paraphrases than BM25. Each paraphrase omits the API name.}
 \prediction{H3}{On the five difficult tasks, the agent will pass at least one more task on its first attempt than single-shot RAG. Both will use the same model, quantization and hidden tests.}
 
 \section{Models and equipment}
@@ -74,7 +74,7 @@ Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB 
 Model & License and access & Role and weight estimate \\
 \midrule
 Qwen3-1.7B & Apache 2.0, open weights & Generation and tool calls in Ollama. Installed Q4 layer uses 1.36 GB. Q8 weights require about 2 GB.\\[2pt]
-multilingual-e5-small & MIT, open weights & Retrieves English passages for French queries. Local checkpoint: 0.47 GB.\\[2pt]
+multilingual-e5-small & MIT, open weights & Matches paraphrased English queries to API documentation. Local checkpoint: 0.47 GB.\\[2pt]
 SmolLM2-360M-Instruct & Apache 2.0, open weights, training code and data & Log-probability scoring and local LoRA training for JSON output. About 0.72 GB of 16-bit base weights.\\
 \bottomrule
 \end{tabularx}\par}
