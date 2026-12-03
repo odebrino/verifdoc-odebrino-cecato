@@ -35,3 +35,7 @@ The assignment specifies separate files for perplexity and API-name comparisons.
 ## 2026-12-03 · Replacement of the experimental hypotheses
 
 Rafael supplied the three original hypotheses formulated by Rafael and Felipe to replace the earlier proposals in Section 3. H1 tests whether generated calls follow a renamed function in both documentation versions on at least 10 of 15 tasks. H2 predicts that reranking by documented type will put the correct symbol first on at least two additional questions out of six. H3 predicts that selecting a candidate with a public example will solve at least one additional hidden-test task out of five.
+
+## 2026-12-03 · Type evidence for H2
+
+The corpus often gives input and return types in docstrings while signatures list only parameter names. For H2, the team will record the required type and its input or output role before retrieval. Only explicit documentation of that type in the specified role qualifies a candidate for promotion.

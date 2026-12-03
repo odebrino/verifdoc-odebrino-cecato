@@ -25,7 +25,7 @@
 Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
 {\small Group 2 \enspace$\cdot$\enspace \api{uncertainties} 3.2.3 \enspace$\cdot$\enspace 3 December 2026}\par
 {\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
-{\small Non-merge commits before this revision: Rafael 15, Felipe 1.}
+{\small Non-merge commits before this revision: Rafael 16, Felipe 1.}
 \end{center}
 
 \section{Measurement uncertainty}
@@ -62,7 +62,7 @@ Lot & Date & Lead & Task & File or tag & Completion criterion \\
 We, Rafael Ode Brino and Felipe Cecato, formulated the following three original hypotheses for this project.
 
 \prediction{H1}{\emph{Following a change in the documented API.} When the documentation changes the name of a function, SmolLM2 with the LoRA adapter enabled will update the function call in its generated code. We will select 15 held-out tasks and run each task twice with the same prompt and decoding settings. The two documentation passages will differ only in the function name, and the second version will use a previously unseen alias. We predict that, for at least 10 of the 15 tasks, the generated code will call the documented function in both versions.}
-\prediction{H2}{\emph{Using type information to distinguish similar functions.} When two API functions perform similar operations but accept different inputs or return different types, using the type requirement stated in the question will improve top-1 retrieval accuracy. We will prepare six questions with a unique correct symbol and an explicit type requirement. For each question, multilingual-e5-small will retrieve five candidates. We will compare its original ranking with a ranking that moves candidates with a matching documented signature ahead of the others, preserving their original order within each group. We predict that the correct symbol will rank first for at least two more questions after reranking.}
+\prediction{H2}{\emph{Using type information to distinguish similar functions.} When two API functions perform similar operations but accept different inputs or return different types, using the type requirement stated in the question will improve top-1 retrieval accuracy. We will prepare six questions with a unique correct symbol and an explicit type requirement. For each question, multilingual-e5-small will retrieve five candidates. Before retrieval, we will record each required type and whether it applies to an input or the return value. A candidate matches only if its signature or docstring explicitly documents that type in that role. We will move matches ahead of all other candidates, preserving the original order within each group. We predict that the correct symbol will rank first for at least two more questions after reranking.}
 \prediction{H3}{\emph{Selecting a correct solution from a fixed set of candidates.} Running a public example will help select code that also works on unseen inputs. For each of five difficult tasks, we will generate five candidate solutions once and keep their order fixed. One condition will return the first candidate. The other will return the first candidate that passes the public example, falling back to the first candidate if none passes. We predict that selection using the public example will produce a solution that passes all hidden tests on at least one more task. The hidden tests will use different inputs from the public example.}
 
 \section{Models and equipment}
