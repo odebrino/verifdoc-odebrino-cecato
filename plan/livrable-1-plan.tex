@@ -25,7 +25,7 @@
 Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
 {\small Group 2 \enspace$\cdot$\enspace \api{uncertainties} 3.2.3 \enspace$\cdot$\enspace 3 December 2026}\par
 {\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
-{\small Non-merge commits before this revision: Rafael 7, Felipe 1.}
+{\small Non-merge commits before this revision: Rafael 10, Felipe 1.}
 \end{center}
 
 \section{Measurement uncertainty}
@@ -34,7 +34,7 @@ The library uses first-order error propagation to calculate standard deviations.
 Two plausible requests concern entering and combining readings. Can \api{ufloat} accept a \api{covariance=} keyword? Can \api{uncertainties.merge\_measurements} combine two readings?
 
 \section{Work schedule}
-Dates are in December. A denotes Rafael and B denotes Felipe. Result files are in \api{resultats/}.
+The instructor approved English for the questions, prompts and responses. Dates are in December. A denotes Rafael and B denotes Felipe. Result files are in \api{resultats/}.
 
 {\small\renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\linewidth}{@{}c l c L{34mm}L{27mm}Y@{}}
@@ -46,7 +46,7 @@ Lot & Date & Lead & Task & File or tag & Completion criterion \\
 1 & 3--5 & B & Write 20 questions and 7 tasks. Assemble datasets. & \texttt{v0.1} & A checks labels and tests. 40 questions, 15 tasks (5 hard), 150/30 LoRA items and 10 security cases. \\
 2 & 4--5 & A & Compare two tokenizers on API docs, English questions and code. & \texttt{v0.1} (5 Dec) & Record token ratios, three splits and five-passage prompt cost. \\
 2 & 5--6 & B & Score perplexity and API name pairs. & \texttt{ppl.jsonl} & Score 5,000 tokens per category and 20 pairs. Hand-check three tokens. \\
-3 & 6--8 & A & Test four temperatures and Q4/Q8 inference. & \texttt{taches.jsonl} & Run 15 tasks, five trials each per temperature. Tabulate pass rates, memory, throughput and latency. \\
+3 & 6--8 & A & Test four temperatures and Q4/Q8 inference. & \texttt{taches.jsonl} & Plot pass@1 and pass@5 by temperature (15 tasks, five trials each). Compare Q4/Q8 on pass@1, memory, throughput and latency. \\
 3 & 6--8 & B & Train and evaluate the JSON adapter. & \texttt{format.jsonl} & Check parameter count, losses, JSON validity and real symbols on 30 held-out prompts. \\
 4 & 7--8 & B & Compare two chunkings with BM25, dense retrieval and RRF. & \texttt{v0.2} (8 Dec) & Save top ten hits. Report recall@1/5 and MRR by question type. \\
 4 & 8--10 & A & Compare plain and retrieval-assisted generation. & \texttt{generation.jsonl} & Test four passage counts. Grade 20 answers per configuration and score citations, refusals, symbols and latency. \\
@@ -66,16 +66,16 @@ We will test our three hypotheses using paired comparisons. We will fix the eval
 \prediction{H3}{\emph{Catching errors before returning code.} An agent can inspect a signature and run a small example to catch a wrong argument or an unexpected return value. On five difficult tasks with five attempts each, it will pass the hidden tests on at least five more attempts out of 25 than single-shot RAG. This is a 20-percentage-point gain in estimated pass@1. Both use the same generator, quantization and decoding settings. The hidden tests are used only for scoring.}
 
 \section{Models and equipment}
-Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB of usable RAM and an RTX 4060 Laptop GPU. We will load one model at a time and measure peak memory separately from the weight sizes below.
+Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB of usable RAM and an RTX 4060 Laptop GPU. We budget for one model at a time and one input per batch. The estimates include working memory as well as weights. Pilot runs will measure peak usage.
 
 {\small\renewcommand{\arraystretch}{1.12}
 \begin{tabularx}{\linewidth}{@{}L{35mm}L{32mm}Y@{}}
 \toprule
-Model & License and access & Role and weight estimate \\
+Model & License and access & Role and estimated working memory \\
 \midrule
-Qwen3-1.7B & Apache 2.0, open weights & Generation and tool calls in Ollama. Installed Q4 layer uses 1.36 GB. Q8 weights require about 2 GB.\\[2pt]
-multilingual-e5-small & MIT, open weights & Matches paraphrased English queries to API documentation. Local checkpoint: 0.47 GB.\\[2pt]
-SmolLM2-360M-Instruct & Apache 2.0, open weights, training code and data & Log-probability scoring and local LoRA training for JSON output. About 0.72 GB of 16-bit base weights.\\
+Qwen3-1.7B & Apache 2.0, open weights & Generation and tool calls in Ollama. For a 2,048-token context, budget 3~GiB of VRAM at Q4 and 4~GiB at Q8, including weights (1.36 and about 2~GB), cache and buffers.\\[2pt]
+multilingual-e5-small & MIT, open weights & Retrieves API documentation for English queries on CPU. Budget 2~GiB of RAM for the 0.47~GB checkpoint, runtime and temporary arrays.\\[2pt]
+SmolLM2-360M-Instruct & Apache 2.0, open weights, training code and data & Scores log probabilities and trains the JSON adapter locally. At 512 tokens per example, budget 3--5~GiB of VRAM for frozen 16-bit weights (0.72~GB), activations, adapter gradients and optimizer state.\\
 \bottomrule
 \end{tabularx}\par}
 

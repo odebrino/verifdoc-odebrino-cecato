@@ -23,3 +23,7 @@ To make the comparisons interpretable, each pair of conditions will use the same
 ## 2026-12-03 · Hypotheses adopted for evaluation
 
 Rafael selected H1–H3 for the evaluation. The plan records the three predictions and their thresholds before the paired trials.
+
+## 2026-12-03 · Evaluation language, decoding metrics and memory estimates
+
+Rafael confirmed instructor approval to use English throughout the project. Lot 3 will plot pass@1 and pass@5 against temperature and compare Q4 and Q8 separately. To check whether each run fits on the laptop, the plan now gives provisional memory budgets for one model and one input at a time. The estimates assume a 2,048-token generation context, CPU retrieval and 512-token examples for local LoRA training. The pilots will measure peak usage.
