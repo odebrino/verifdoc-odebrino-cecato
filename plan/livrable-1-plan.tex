@@ -25,7 +25,7 @@
 Rafael Ode Brino (A) \qquad Felipe Cecato (B)\\
 {\small Group 2 \enspace$\cdot$\enspace \api{uncertainties} 3.2.3 \enspace$\cdot$\enspace 3 December 2026}\par
 {\small\url{https://github.com/odebrino/verifdoc-odebrino-cecato}}\\
-{\small Non-merge commits before this revision: Rafael 11, Felipe 1.}
+{\small Non-merge commits before this revision: Rafael 15, Felipe 1.}
 \end{center}
 
 \section{Measurement uncertainty}
@@ -59,11 +59,11 @@ Lot & Date & Lead & Task & File or tag & Completion criterion \\
 \end{tabularx}\par}
 \newpage
 \section{Experimental hypotheses}
-We will test our three hypotheses using paired comparisons. We will fix the evaluation items before running either condition and report the observed difference even if it falls below the stated threshold.
+We, Rafael Ode Brino and Felipe Cecato, formulated the following three original hypotheses for this project.
 
-\prediction{H1}{\emph{Learning the response format.} Training on examples of the required JSON structure should reduce omissions such as a missing \api{symboles} list. On the same 30 held-out prompts, SmolLM2 with the LoRA adapter will produce at least six more valid responses than the same model with the adapter disabled. Decoding settings stay fixed. A response passes if it parses as a JSON object containing \api{reponse}, \api{code} and a list-valued \api{symboles}.}
-\prediction{H2}{\emph{Finding a function from a description.} An engineer may describe two readings that share a calibration error without using the word \emph{covariance}. When the question and docstring use different terms, dense retrieval should benefit from their similarity in meaning. On six English paraphrases that omit API names, multilingual-e5-small will place an annotated passage in the top five for at least one more question than BM25. Both search the same symbol-level passages.}
-\prediction{H3}{\emph{Catching errors before returning code.} An agent can inspect a signature and run a small example to catch a wrong argument or an unexpected return value. On five difficult tasks with five attempts each, it will pass the hidden tests on at least five more attempts out of 25 than single-shot RAG. This is a 20-percentage-point gain in estimated pass@1. Both use the same generator, quantization and decoding settings. The hidden tests are used only for scoring.}
+\prediction{H1}{\emph{Following a change in the documented API.} When the documentation changes the name of a function, SmolLM2 with the LoRA adapter enabled will update the function call in its generated code. We will select 15 held-out tasks and run each task twice with the same prompt and decoding settings. The two documentation passages will differ only in the function name, and the second version will use a previously unseen alias. We predict that, for at least 10 of the 15 tasks, the generated code will call the documented function in both versions.}
+\prediction{H2}{\emph{Using type information to distinguish similar functions.} When two API functions perform similar operations but accept different inputs or return different types, using the type requirement stated in the question will improve top-1 retrieval accuracy. We will prepare six questions with a unique correct symbol and an explicit type requirement. For each question, multilingual-e5-small will retrieve five candidates. We will compare its original ranking with a ranking that moves candidates with a matching documented signature ahead of the others, preserving their original order within each group. We predict that the correct symbol will rank first for at least two more questions after reranking.}
+\prediction{H3}{\emph{Selecting a correct solution from a fixed set of candidates.} Running a public example will help select code that also works on unseen inputs. For each of five difficult tasks, we will generate five candidate solutions once and keep their order fixed. One condition will return the first candidate. The other will return the first candidate that passes the public example, falling back to the first candidate if none passes. We predict that selection using the public example will produce a solution that passes all hidden tests on at least one more task. The hidden tests will use different inputs from the public example.}
 
 \section{Models and equipment}
 Inference will run locally on Arch Linux with an Intel Core i9-13900H, 15.3~GiB of usable RAM and an RTX 4060 Laptop GPU. We budget for one model at a time and one input per batch. The estimates include working memory as well as weights. Pilot runs will measure peak usage.
