@@ -26,3 +26,6 @@ The reference machine runs Arch Linux on an Intel Core i9-13900H with 15.3 GiB o
 The course kit provides the documentation extract in `data/corpus/`, the extractor in `outils/`, the evaluator and the repository checker. Run `python verifier_depot.py .` before each milestone. The checker covers the full project, including later deliverables.
 
 Original project code is licensed under MIT. The library documentation is distributed under its upstream license, included in `data/`. The supplied course utilities retain their original notices.
+
+
+
