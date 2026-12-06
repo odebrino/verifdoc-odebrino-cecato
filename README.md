@@ -23,6 +23,10 @@ python evaluer.py demo
 
 The reference machine runs Arch Linux on an Intel Core i9-13900H with 15.3 GiB of usable RAM and an NVIDIA GeForce RTX 4060 Laptop GPU. Planned models and roles are recorded in `verifdoc.json`.
 
+## Tokenizer comparison
+
+After installing the requirements, run `python scripts/compare_tokenizers.py` from the repository root. The script downloads the pinned tokenizer files on first use and prints JSON. Local copies of the files can be supplied with `--qwen3` and `--smollm2`. The pilot uses six draft questions. Use `--questions data/questions.jsonl` once the benchmark questions are available. See the [pilot results](resultats/tokenisation.md) for the measurements and their scope.
+
 ## Materials
 
 The course kit provides the documentation extract in `data/corpus/`, the extractor in `outils/`, the evaluator and the repository checker. Run `python verifier_depot.py .` before each milestone. The checker covers the full project, including later deliverables.
