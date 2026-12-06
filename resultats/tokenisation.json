@@ -27,12 +27,12 @@
           "tokens_per_character": 0.23747444324752126
         },
         "questions": {
-          "texts": 18,
-          "words": 237,
-          "characters": 1793,
-          "tokens": 365,
-          "tokens_per_word": 1.540084388185654,
-          "tokens_per_character": 0.20356943669827104
+          "texts": 20,
+          "words": 286,
+          "characters": 2108,
+          "tokens": 427,
+          "tokens_per_word": 1.493006993006993,
+          "tokens_per_character": 0.20256166982922202
         },
         "python_code": {
           "texts": 1,
@@ -114,12 +114,12 @@
           "tokens_per_character": 0.2578978609272979
         },
         "questions": {
-          "texts": 18,
-          "words": 237,
-          "characters": 1793,
-          "tokens": 410,
-          "tokens_per_word": 1.729957805907173,
-          "tokens_per_character": 0.22866703848298942
+          "texts": 20,
+          "words": 286,
+          "characters": 2108,
+          "tokens": 478,
+          "tokens_per_word": 1.6713286713286712,
+          "tokens_per_character": 0.22675521821631878
         },
         "python_code": {
           "texts": 1,

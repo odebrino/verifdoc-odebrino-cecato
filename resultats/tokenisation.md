@@ -1,14 +1,14 @@
 # Tokenizer comparison
 
-The pilot encoded the 92 curated documentation texts, 18 draft English questions, and one Python example with the tokenizer revisions in [the saved run](tokenisation.json). Each text was encoded separately without special tokens. The ratios divide total tokens by total whitespace-delimited words or total Unicode characters, including whitespace.
+The pilot encoded the 92 curated documentation texts, 20 draft English questions, and one Python example with the tokenizer revisions in [the saved run](tokenisation.json). Each text was encoded separately without special tokens. The ratios divide total tokens by total whitespace-delimited words or total Unicode characters, including whitespace.
 
 | Sample | Qwen3 tokens | Qwen3 tokens per word | Qwen3 tokens per character | SmolLM2 tokens | SmolLM2 tokens per word | SmolLM2 tokens per character |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | API documentation | 10,802 | 1.599 | 0.237 | 11,731 | 1.737 | 0.258 |
-| English questions | 365 | 1.540 | 0.204 | 410 | 1.730 | 0.229 |
+| English questions | 427 | 1.493 | 0.203 | 478 | 1.671 | 0.227 |
 | Python example | 279 | 2.632 | 0.256 | 331 | 3.123 | 0.304 |
 
-The Python example had the highest tokens per word for both models. Whitespace counts a dotted name or an assignment target as a single word, while the tokenizers can split it into smaller pieces. These are pilot observations for 18 questions and one code sample.
+The Python example had the highest tokens per word for both models. Whitespace counts a dotted name or an assignment target as a single word, while the tokenizers can split it into smaller pieces. These are pilot observations for 20 questions and one code sample.
 
 | Text | Qwen3 pieces | SmolLM2 pieces | Observation |
 | --- | --- | --- | --- |
