@@ -39,3 +39,7 @@ Rafael supplied the three original hypotheses formulated by Rafael and Felipe to
 ## 2026-12-03 · Type evidence for H2
 
 The corpus often gives input and return types in docstrings while signatures list only parameter names. For H2, the team will record the required type and its input or output role before retrieval. Only explicit documentation of that type in the specified role qualifies a candidate for promotion.
+
+## 2026-12-06 · Curating the documentation extract
+
+The course extract is the starting corpus. A runtime check with uncertainties 3.2.3 found three discrepancies in `ufloat`, `ufloat_fromstr`, and `unumpy.std_devs`. The curated corpus records the observed behavior and adds an example of a shared calibration offset. All 84 original entry IDs resolve in the installed library. The example reproduced the difference of 3 m, with a standard deviation of 0.283 m with shared calibration and 0.762 m with independent readings.
