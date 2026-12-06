@@ -16,4 +16,11 @@ The Python example had the highest tokens per word for both models. Whitespace c
 | `correlated_values_norm` | `cor` + `related` + `_values` + `_norm` | `cor` + `related` + `_` + `values` + `_` + `norm` | SmolLM2 uses two extra tokens for the underscores in this name. |
 | `0.25 m²` | `0` + `.` + `2` + `5` + `Ġm` + `Â²` | `0` + `.` + `2` + `5` + `Ġm` + `Â²` | Both split the digits and decimal point, and handle the unit in two pieces. `Ġ` represents a space in the displayed byte-level pieces. |
 
-The same five-passage RAG prompt costs **1,131 Qwen3 tokens** and **1,266 SmolLM2 tokens**. Those consume **55.2%** and **61.8%** of the project's 2,048-token budget and leave **917** and **782** tokens respectively. The plain prompt includes the instruction, question, passage identifiers, signatures, and docstrings. An inference run with chat-message framing and a generated answer would use part of the remaining budget.
+The same five-passage RAG prompt costs **1,131 Qwen3 tokens** and **1,266 SmolLM2 tokens**.
+
+| Model | Context limit in the checkpoint configuration | Share of model context | Share of the 2,048-token project budget | Tokens left in the project budget |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3 | 40,960 | 2.76% | 55.2% | 917 |
+| SmolLM2 | 8,192 | 15.45% | 61.8% | 782 |
+
+The plain prompt includes the instruction, question, passage identifiers, signatures, and docstrings. Chat-message framing and the generated answer also count toward the inference budget.
