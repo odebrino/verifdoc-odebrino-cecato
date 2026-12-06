@@ -19,12 +19,12 @@
       "model_context_limit": 40960,
       "counts": {
         "documentation": {
-          "texts": 84,
-          "words": 6486,
-          "characters": 43804,
-          "tokens": 10453,
-          "tokens_per_word": 1.6116250385445574,
-          "tokens_per_character": 0.23863117523513835
+          "texts": 86,
+          "words": 6575,
+          "characters": 44349,
+          "tokens": 10562,
+          "tokens_per_word": 1.6063878326996197,
+          "tokens_per_character": 0.23815644095695507
         },
         "questions": {
           "texts": 6,
@@ -106,12 +106,12 @@
       "model_context_limit": 8192,
       "counts": {
         "documentation": {
-          "texts": 84,
-          "words": 6486,
-          "characters": 43804,
-          "tokens": 11370,
-          "tokens_per_word": 1.7530064754856614,
-          "tokens_per_character": 0.25956533649894986
+          "texts": 86,
+          "words": 6575,
+          "characters": 44349,
+          "tokens": 11486,
+          "tokens_per_word": 1.7469201520912547,
+          "tokens_per_character": 0.2589911835667095
         },
         "questions": {
           "texts": 6,

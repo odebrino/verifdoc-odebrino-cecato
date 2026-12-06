@@ -1,10 +1,10 @@
 # Tokenizer comparison
 
-The pilot encoded the 84 curated documentation texts, six draft English questions, and one Python example with the tokenizer revisions in [the saved run](tokenisation.json). Each text was encoded separately without special tokens. The ratios divide total tokens by total whitespace-delimited words or total Unicode characters, including whitespace.
+The pilot encoded the 86 curated documentation texts, six draft English questions, and one Python example with the tokenizer revisions in [the saved run](tokenisation.json). Each text was encoded separately without special tokens. The ratios divide total tokens by total whitespace-delimited words or total Unicode characters, including whitespace.
 
 | Sample | Qwen3 tokens | Qwen3 tokens per word | Qwen3 tokens per character | SmolLM2 tokens | SmolLM2 tokens per word | SmolLM2 tokens per character |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| API documentation | 10,453 | 1.612 | 0.239 | 11,370 | 1.753 | 0.260 |
+| API documentation | 10,562 | 1.606 | 0.238 | 11,486 | 1.747 | 0.259 |
 | English questions | 107 | 1.466 | 0.200 | 118 | 1.616 | 0.220 |
 | Python example | 279 | 2.632 | 0.256 | 331 | 3.123 | 0.304 |
 

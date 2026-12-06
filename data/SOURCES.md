@@ -4,7 +4,7 @@ The course kit supplied `data/corpus/uncertainties.jsonl`, an extract of the pub
 
 ## Curated corpus
 
-The curated corpus retains the 84 distinct entry IDs from the kit. The published signatures are retained, and the documentation records the following checks on version 3.2.3.
+The curated corpus retains the 84 distinct entry IDs and signatures from the kit and adds two API entries. The documentation records the following checks on version 3.2.3.
 
 | Entry | Check |
 | --- | --- |
@@ -14,9 +14,11 @@ The curated corpus retains the 84 distinct entry IDs from the kit. The published
 
 The shared-calibration passages for `covariance_matrix` and `correlated_values` are original project material under the repository's MIT license. They use the scenario in the project plan. Running `python data/examples/shared_calibration.py` reproduces the example from the pinned library.
 
+The entries for `uncertainties.umath.atan2` and `uncertainties.umath.degrees` are original project documentation under the repository's MIT license. They describe the positional call forms and scalar uncertainty propagation checked against the installed 3.2.3 release.
+
 | Corpus | Entries | Words | Qwen3 tokens | SmolLM2 tokens |
 | --- | ---: | ---: | ---: | ---: |
 | Course extract | 84 | 6,366 | 10,208 | 11,113 |
-| Curated corpus | 84 | 6,486 | 10,453 | 11,370 |
+| Curated corpus | 86 | 6,575 | 10,562 | 11,486 |
 
 Counts cover the `doc` field. Words are whitespace-delimited. Each entry is encoded separately without special tokens using Qwen/Qwen3-1.7B at `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` and HuggingFaceTB/SmolLM2-360M-Instruct at `a10cc1512eabd3dde888204e902eca88bddb4951`.
