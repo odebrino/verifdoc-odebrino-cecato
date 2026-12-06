@@ -25,7 +25,7 @@ The reference machine runs Arch Linux on an Intel Core i9-13900H with 15.3 GiB o
 
 ## Tokenizer comparison
 
-After installing the requirements, run `python scripts/compare_tokenizers.py` from the repository root. The script downloads the pinned tokenizer files on first use and prints JSON. Local copies of the files can be supplied with `--qwen3` and `--smollm2`. The pilot uses six draft questions. Use `--questions data/questions.jsonl` once the benchmark questions are available. See the [pilot results](resultats/tokenisation.md) for the measurements and their scope.
+After installing the requirements, run `python scripts/compare_tokenizers.py` from the repository root. The script downloads the pinned tokenizer files on first use and prints JSON. Local copies of the files can be supplied with `--qwen3` and `--smollm2`. The pilot uses the draft questions. Use `--questions data/questions.jsonl` once the benchmark questions are available. See the [pilot results](resultats/tokenisation.md) for the measurements and their scope.
 
 ## Materials
 

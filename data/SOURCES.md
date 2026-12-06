@@ -4,21 +4,24 @@ The course kit supplied `data/corpus/uncertainties.jsonl`, an extract of the pub
 
 ## Curated corpus
 
-The curated corpus retains the 84 distinct entry IDs and signatures from the kit and adds two API entries. The documentation records the following checks on version 3.2.3.
+The curated corpus retains the 84 distinct entry IDs and signatures from the kit and adds eight API entries. The documentation records the following checks on version 3.2.3.
 
 | Entry | Check |
 | --- | --- |
 | `uncertainties.ufloat` | Omitting `std_dev` or passing `None` raises `TypeError`. |
 | `uncertainties.ufloat_fromstr` | Both scientific-notation examples have nominal value `385000.0` and standard deviation `23000.0`. |
+| `uncertainties.unumpy.uarray` | Omitting `std_devs`, passing `None`, or supplying only the old pair of sequences raises `TypeError`. |
 | `uncertainties.unumpy.std_devs` | Plain numeric elements produce zero standard deviation. |
 
 The shared-calibration passages for `covariance_matrix` and `correlated_values` are original project material under the repository's MIT license. They use the scenario in the project plan. Running `python data/examples/shared_calibration.py` reproduces the example from the pinned library.
 
 The entries for `uncertainties.umath.atan2` and `uncertainties.umath.degrees` are original project documentation under the repository's MIT license. They describe the positional call forms and scalar uncertainty propagation checked against the installed 3.2.3 release.
 
+The entries for `uncertainties.unumpy.ulinalg.pinv`, `uncertainties.unumpy.ulinalg.inv`, `uncertainties.umath.sqrt`, `uncertainties.umath.radians`, `uncertainties.umath.exp`, and `uncertainties.umath.expm1` document behavior checked with uncertainties 3.2.3 and NumPy 2.5.5. These entries are original project material under the MIT license.
+
 | Corpus | Entries | Words | Qwen3 tokens | SmolLM2 tokens |
 | --- | ---: | ---: | ---: | ---: |
 | Course extract | 84 | 6,366 | 10,208 | 11,113 |
-| Curated corpus | 86 | 6,575 | 10,562 | 11,486 |
+| Curated corpus | 92 | 6,754 | 10,802 | 11,731 |
 
 Counts cover the `doc` field. Words are whitespace-delimited. Each entry is encoded separately without special tokens using Qwen/Qwen3-1.7B at `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` and HuggingFaceTB/SmolLM2-360M-Instruct at `a10cc1512eabd3dde888204e902eca88bddb4951`.

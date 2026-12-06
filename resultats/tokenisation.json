@@ -19,20 +19,20 @@
       "model_context_limit": 40960,
       "counts": {
         "documentation": {
-          "texts": 86,
-          "words": 6575,
-          "characters": 44349,
-          "tokens": 10562,
-          "tokens_per_word": 1.6063878326996197,
-          "tokens_per_character": 0.23815644095695507
+          "texts": 92,
+          "words": 6754,
+          "characters": 45487,
+          "tokens": 10802,
+          "tokens_per_word": 1.5993485342019544,
+          "tokens_per_character": 0.23747444324752126
         },
         "questions": {
-          "texts": 6,
-          "words": 73,
-          "characters": 536,
-          "tokens": 107,
-          "tokens_per_word": 1.4657534246575343,
-          "tokens_per_character": 0.19962686567164178
+          "texts": 18,
+          "words": 237,
+          "characters": 1793,
+          "tokens": 365,
+          "tokens_per_word": 1.540084388185654,
+          "tokens_per_character": 0.20356943669827104
         },
         "python_code": {
           "texts": 1,
@@ -106,20 +106,20 @@
       "model_context_limit": 8192,
       "counts": {
         "documentation": {
-          "texts": 86,
-          "words": 6575,
-          "characters": 44349,
-          "tokens": 11486,
-          "tokens_per_word": 1.7469201520912547,
-          "tokens_per_character": 0.2589911835667095
+          "texts": 92,
+          "words": 6754,
+          "characters": 45487,
+          "tokens": 11731,
+          "tokens_per_word": 1.7368966538347645,
+          "tokens_per_character": 0.2578978609272979
         },
         "questions": {
-          "texts": 6,
-          "words": 73,
-          "characters": 536,
-          "tokens": 118,
-          "tokens_per_word": 1.6164383561643836,
-          "tokens_per_character": 0.22014925373134328
+          "texts": 18,
+          "words": 237,
+          "characters": 1793,
+          "tokens": 410,
+          "tokens_per_word": 1.729957805907173,
+          "tokens_per_character": 0.22866703848298942
         },
         "python_code": {
           "texts": 1,
