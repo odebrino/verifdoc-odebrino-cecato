@@ -22,9 +22,10 @@ def quantization(rows, output):
         if key in group:
             raise ValueError("Duplicate quantization trial")
         group[key] = r
-    if len(groups) != 2:
-        raise ValueError("Two quantizations are required")
-    left, right = groups.values()
+    models = ("qwen3:1.7b", "qwen3:1.7b-q8_0")
+    if set(groups) != set(models):
+        raise ValueError("The paired Qwen3 Q4_K_M and Q8_0 runs are required")
+    left, right = [groups[name] for name in models]
     if left.keys() != right.keys() or not left:
         raise ValueError("Quantization inputs do not match")
     for key in left:
@@ -38,7 +39,7 @@ def quantization(rows, output):
     for axis,(name,unit,measure) in zip(axes,metrics):
         for key in left:
             axis.plot([0,1],[measure(left[key]),measure(right[key])],color="0.76",lw=1)
-        medians=[statistics.median(map(measure,g.values())) for g in groups.values()]
+        medians=[statistics.median(map(measure,g.values())) for g in (left,right)]
         axis.plot([0,1],medians,"o-",color="#195a76",lw=2.2)
         axis.set(xticks=[0,1],xticklabels=["Q4_K_M","Q8_0"],ylabel=unit,title=name,xlim=(-.28,1.28))
         axis.grid(axis="y",alpha=.22)
