@@ -1,0 +1,197 @@
+{
+  "transformers_version": "4.57.6",
+  "tokenizers_version": "0.22.2",
+  "questions_file": "Q01–Q40 from data/drafts/questions-{felipe,rafael}.jsonl, sorted by ID",
+  "code_file": "data/examples/shared_calibration.py",
+  "rag_passage_ids": [
+    "uncertainties.covariance_matrix#0",
+    "uncertainties.correlated_values#0",
+    "uncertainties.correlated_values_norm#0",
+    "uncertainties.ufloat#0",
+    "uncertainties.std_dev#0"
+  ],
+  "rag_prompt": "Answer in English using the documentation below. Cite the passage IDs in square brackets. If the answer is unsupported, say so.\n\n[uncertainties.covariance_matrix#0]\nuncertainties.covariance_matrix(nums_with_uncert)\nReturn a matrix that contains the covariances between the given\nsequence of numbers with uncertainties (AffineScalarFunc objects).\nThe resulting matrix implicitly depends on their ordering in\n'nums_with_uncert'.\n\nThe covariances are floats (never int objects).\n\nThe returned covariance matrix is the exact linear approximation\nresult, if the nominal values of the numbers with uncertainties\nand of their variables are their mean.  Otherwise, the returned\ncovariance matrix should be close to its linear approximation\nvalue.\n\nThe returned matrix is a list of lists.\n\nShared calibration example\nTwo readings with independent standard deviations of 0.2 m and one shared calibration offset with standard deviation 0.5 m have marginal variances of 0.29 m² and a shared covariance of 0.25 m². Add the same offset object to both readings before calling covariance_matrix on the pair.\n\n[uncertainties.correlated_values#0]\nuncertainties.correlated_values(nom_values, covariance_mat, tags=None)\nReturn numbers with uncertainties (AffineScalarFunc objects)\nthat correctly reproduce the given covariance matrix, and have\nthe given (float) values as their nominal value.\n\nThe correlated_values_norm() function returns the same result,\nbut takes a correlation matrix instead of a covariance matrix.\n\nThe list of values and the covariance matrix must have the\nsame length, and the matrix must be a square (symmetric) one.\n\nThe numbers with uncertainties returned depend on newly\ncreated, independent variables (Variable objects).\n\nnom_values -- sequence with the nominal (real) values of the\nnumbers with uncertainties to be returned.\n\ncovariance_mat -- full covariance matrix of the returned numbers with\nuncertainties. For example, the first element of this matrix is the\nvariance of the first number with uncertainty. This matrix must be a\nNumPy array-like (list of lists, NumPy array, etc.).\n\ntags -- if 'tags' is not None, it must list the tag of each new\nindependent variable.\n\nThis function raises NotImplementedError if numpy cannot be\nimported.\n\nShared calibration example\nFor nominal readings 12 and 9 m, correlated_values([12, 9], [[0.29, 0.25], [0.25, 0.29]]) produces a difference of 3 m with a standard deviation of about 0.283 m. The shared covariance reduces the variance of the difference by 2 × 0.25 m².\n\n[uncertainties.correlated_values_norm#0]\nuncertainties.correlated_values_norm(values_with_std_dev, correlation_mat, tags=None)\nReturn correlated values like correlated_values(), but takes\ninstead as input:\n\n- nominal (float) values along with their standard deviation, and\n- a correlation matrix (i.e. a normalized covariance matrix).\n\nvalues_with_std_dev -- sequence of (nominal value, standard\ndeviation) pairs. The returned, correlated values have these\nnominal values and standard deviations.\n\ncorrelation_mat -- correlation matrix between the given values, except\nthat any value with a 0 standard deviation must have its correlations\nset to 0, with a diagonal element set to an arbitrary value (something\nclose to 0-1 is recommended, for a better numerical precision).  When\nno value has a 0 variance, this is the covariance matrix normalized by\nstandard deviations, and thus a symmetric matrix with ones on its\ndiagonal.  This matrix must be an NumPy array-like (list of lists,\nNumPy array, etc.).\n\ntags -- like for correlated_values().\n\nThis function raises NotImplementedError if numpy cannot be\nimported.\n\n[uncertainties.ufloat#0]\nuncertainties.ufloat(nominal_value, std_dev=None, tag=None)\nCreate an uncertainties Variable\n\nArguments:\n----------\nnominal_value: float\n    nominal value of Variable\nstd_dev:   float\n    standard deviation of Variable. In version 3.2.3, omitting std_dev or\n    passing None raises TypeError, although the signature defaults to None.\ntag:   string or `None`\n    optional tag for tracing and organizing Variables ['None']\n\nReturns:\n--------\nuncertainties Variable\n\nExamples\n----------\n>>> from uncertainties import ufloat\n>>> a = ufloat(5, 0.2)\n>>> b = ufloat(1000, 30, tag='kilo')\n\n\nNotes:\n--------\n1. `nominal_value` is typically interpreted as `mean` or `central value`\n2. `std_dev` is typically interpreted as `standard deviation` or the\n    1-sigma level uncertainty.\n3. The returned Variable will have attributes `nominal_value`, `std_dev`,\n   and `tag` which match the input values.\n\n[uncertainties.std_dev#0]\nuncertainties.std_dev(x)\nReturn the standard deviation of x if it is a quantity with\nuncertainty (i.e., an AffineScalarFunc object); otherwise, returns\nthe float 0.\n\nThis utility function is useful for transforming a series of\nnumbers, when only some of them generally carry an uncertainty.\n\nQuestion: How do I reconstruct two uncertain readings from their nominal values and a covariance matrix, then find the standard deviation of their difference?",
+  "context_budget": 2048,
+  "models": {
+    "qwen3": {
+      "model": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "model_context_limit": 40960,
+      "counts": {
+        "documentation": {
+          "texts": 92,
+          "words": 6754,
+          "characters": 45487,
+          "tokens": 10802,
+          "tokens_per_word": 1.5993485342019544,
+          "tokens_per_character": 0.23747444324752126
+        },
+        "questions": {
+          "texts": 40,
+          "words": 600,
+          "characters": 4619,
+          "tokens": 883,
+          "tokens_per_word": 1.4716666666666667,
+          "tokens_per_character": 0.19116691924659018
+        },
+        "python_code": {
+          "texts": 1,
+          "words": 106,
+          "characters": 1089,
+          "tokens": 279,
+          "tokens_per_word": 2.6320754716981134,
+          "tokens_per_character": 0.256198347107438
+        }
+      },
+      "examples": [
+        {
+          "text": "uncertainties.ufloat",
+          "ids": [
+            1347,
+            529,
+            61024,
+            81417,
+            1239
+          ],
+          "pieces": [
+            "unc",
+            "ert",
+            "ainties",
+            ".uf",
+            "loat"
+          ]
+        },
+        {
+          "text": "correlated_values_norm",
+          "ids": [
+            6005,
+            9721,
+            9146,
+            19181
+          ],
+          "pieces": [
+            "cor",
+            "related",
+            "_values",
+            "_norm"
+          ]
+        },
+        {
+          "text": "0.25 m²",
+          "ids": [
+            15,
+            13,
+            17,
+            20,
+            296,
+            29456
+          ],
+          "pieces": [
+            "0",
+            ".",
+            "2",
+            "5",
+            "Ġm",
+            "Â²"
+          ]
+        }
+      ],
+      "rag_prompt_tokens": 1131,
+      "rag_budget_fraction": 0.55224609375,
+      "rag_budget_remaining": 917
+    },
+    "smollm2": {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+      "model_context_limit": 8192,
+      "counts": {
+        "documentation": {
+          "texts": 92,
+          "words": 6754,
+          "characters": 45487,
+          "tokens": 11731,
+          "tokens_per_word": 1.7368966538347645,
+          "tokens_per_character": 0.2578978609272979
+        },
+        "questions": {
+          "texts": 40,
+          "words": 600,
+          "characters": 4619,
+          "tokens": 992,
+          "tokens_per_word": 1.6533333333333333,
+          "tokens_per_character": 0.21476510067114093
+        },
+        "python_code": {
+          "texts": 1,
+          "words": 106,
+          "characters": 1089,
+          "tokens": 331,
+          "tokens_per_word": 3.1226415094339623,
+          "tokens_per_character": 0.3039485766758494
+        }
+      },
+      "examples": [
+        {
+          "text": "uncertainties.ufloat",
+          "ids": [
+            15977,
+            1327,
+            2816,
+            30,
+            101,
+            6205
+          ],
+          "pieces": [
+            "unc",
+            "ertain",
+            "ties",
+            ".",
+            "u",
+            "float"
+          ]
+        },
+        {
+          "text": "correlated_values_norm",
+          "ids": [
+            7033,
+            4235,
+            79,
+            6347,
+            79,
+            4254
+          ],
+          "pieces": [
+            "cor",
+            "related",
+            "_",
+            "values",
+            "_",
+            "norm"
+          ]
+        },
+        {
+          "text": "0.25 m²",
+          "ids": [
+            32,
+            30,
+            34,
+            37,
+            283,
+            19133
+          ],
+          "pieces": [
+            "0",
+            ".",
+            "2",
+            "5",
+            "Ġm",
+            "Â²"
+          ]
+        }
+      ],
+      "rag_prompt_tokens": 1266,
+      "rag_budget_fraction": 0.6181640625,
+      "rag_budget_remaining": 782
+    }
+  }
+}

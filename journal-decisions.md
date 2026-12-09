@@ -47,3 +47,7 @@ The course extract is the starting corpus. A runtime check with uncertainties 3.
 ## 2026-12-06 · Tokenizer comparison inputs
 
 The pilot uses the 84 curated documentation entries, six draft English questions, and the shared-calibration Python example. Both models receive the same input texts and five-passage prompt. We record whitespace-delimited word counts and character counts including whitespace. The planned inference budget is 2,048 tokens. The pilot measures the plain prompt so the effect of chat-message framing can be measured separately when the inference pipeline is available.
+
+## 2026-12-09 · Preserve the draft benchmark and score it after peer review
+
+All 40 draft questions have unique IDs. Draft-01 through draft-06 map to Q35 through Q40. The plain pilot uses public question text only and leaves human accuracy empty. The 20 recorded AI-origin entries exceed the ten allowed in a set of 40. Origin confirmation and cross-review remain open. Checking Q04 on version 3.2.3 showed that a scalar standard deviation broadcasts across an array of nominal values, despite the identical-shapes wording in the documentation. Its reference answer now records both.

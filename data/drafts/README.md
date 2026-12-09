@@ -5,3 +5,5 @@
 `questions-felipe.jsonl` contains Felipe's 20 candidate questions (`Q01`–`Q20`, `auteur: "B"`) covering all six required question types and complementing Rafael's set. `verifie_par` records Rafael's cross-review when it takes place.
 
 `taches-rafael.jsonl` contains Rafael's eight coding tasks with their English statements, useful API symbols, and proposed difficulty labels. Each task needs Rafael's hidden Python assertions in `tests` before it is added to `data/taches.jsonl`. Felipe's cross-review is recorded in `verifie_par` once it has taken place.
+
+Rafael's original draft-01 through draft-06 now have IDs Q35 through Q40, respectively. Q21 through Q34 retain their existing IDs. All 40 IDs across the two draft files are unique. Rafael's origin labels await his confirmation. The files are still candidates for cross-review.
