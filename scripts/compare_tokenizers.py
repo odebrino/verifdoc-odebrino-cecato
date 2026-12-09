@@ -49,7 +49,7 @@ def measure(tokenizer, texts):
 def main():
     # Read the shared corpus and the selected question sample.
     parser = argparse.ArgumentParser(description="Compare tokenization on the VérifDoc texts")
-    parser.add_argument("--questions", type=Path, default=Path("data/drafts/questions-rafael.jsonl"))
+    parser.add_argument("--questions", type=Path, nargs="+", default=[Path("data/drafts/questions-rafael.jsonl")])
     parser.add_argument("--qwen3", type=Path, help="Use a local copy of the pinned Qwen3 tokenizer")
     parser.add_argument("--smollm2", type=Path, help="Use a local copy of the pinned SmolLM2 tokenizer")
     args = parser.parse_args()
@@ -58,7 +58,7 @@ def main():
     code = Path("data/examples/shared_calibration.py")
     groups = {
         "documentation": [entry["doc"] for entry in corpus],
-        "questions": [entry["question"] for entry in read_jsonl(ROOT / args.questions)],
+        "questions": [entry["question"] for path in args.questions for entry in read_jsonl(ROOT / path)],
         "python_code": [(ROOT / code).read_text(encoding="utf-8")],
     }
 
@@ -77,7 +77,7 @@ def main():
     report = {
         "transformers_version": transformers.__version__,
         "tokenizers_version": tokenizers.__version__,
-        "questions_file": str(args.questions),
+        "questions_file": str(args.questions[0]) if len(args.questions) == 1 else [str(p) for p in args.questions],
         "code_file": str(code),
         "rag_passage_ids": [f"{symbol}#0" for symbol in PASSAGES],
         "rag_prompt": prompt,

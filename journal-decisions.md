@@ -51,3 +51,5 @@ The pilot uses the 84 curated documentation entries, six draft English questions
 ## 2026-12-09 · Preserve the draft benchmark and score it after peer review
 
 All 40 draft questions have unique IDs. Draft-01 through draft-06 map to Q35 through Q40. The plain pilot uses public question text only and leaves human accuracy empty. The 20 recorded AI-origin entries exceed the ten allowed in a set of 40. Origin confirmation and cross-review remain open. Checking Q04 on version 3.2.3 showed that a scalar standard deviation broadcasts across an array of nominal values, despite the identical-shapes wording in the documentation. Its reference answer now records both.
+
+A second runtime check on Q13 found that the array wrapper accepts its own keyword arr, while the original function's first parameter name is lost. We narrowed the reference answer to the documented restriction. Both corrections affect reference answers only. The recorded generation prompts still match the revised drafts.

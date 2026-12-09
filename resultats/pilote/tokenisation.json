@@ -1,7 +1,10 @@
 {
   "transformers_version": "4.57.6",
   "tokenizers_version": "0.22.2",
-  "questions_file": "Q01–Q40 from data/drafts/questions-{felipe,rafael}.jsonl, sorted by ID",
+  "questions_file": [
+    "data/drafts/questions-felipe.jsonl",
+    "data/drafts/questions-rafael.jsonl"
+  ],
   "code_file": "data/examples/shared_calibration.py",
   "rag_passage_ids": [
     "uncertainties.covariance_matrix#0",
