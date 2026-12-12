@@ -181,12 +181,13 @@ def main() -> None:
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     parser.add_argument("--max-length", type=int, default=1024)
     parser.add_argument("--stride", type=int, default=512)
+    parser.add_argument("--output", type=Path, default=ROOT / "resultats")
     parser.add_argument("--min-tokens", type=int, default=5000)
     args = parser.parse_args()
 
     device, dtype = select_device(args.device)
     model_source = str(args.local_model) if args.local_model else args.model
-    load_kwargs = {"torch_dtype": dtype}
+    load_kwargs = {"dtype": dtype}
     if not args.local_model:
         load_kwargs["revision"] = args.revision
 
