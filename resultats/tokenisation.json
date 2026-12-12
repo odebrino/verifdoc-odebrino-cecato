@@ -1,7 +1,7 @@
 {
   "transformers_version": "4.57.6",
   "tokenizers_version": "0.22.2",
-  "questions_file": "data/drafts/questions-rafael.jsonl",
+  "questions_file": "data/questions.jsonl",
   "code_file": "data/examples/shared_calibration.py",
   "rag_passage_ids": [
     "uncertainties.covariance_matrix#0",
@@ -27,12 +27,12 @@
           "tokens_per_character": 0.23747444324752126
         },
         "questions": {
-          "texts": 20,
-          "words": 286,
-          "characters": 2108,
-          "tokens": 427,
-          "tokens_per_word": 1.493006993006993,
-          "tokens_per_character": 0.20256166982922202
+          "texts": 40,
+          "words": 599,
+          "characters": 4427,
+          "tokens": 883,
+          "tokens_per_word": 1.4741235392320535,
+          "tokens_per_character": 0.19945787214818161
         },
         "python_code": {
           "texts": 1,
@@ -114,12 +114,12 @@
           "tokens_per_character": 0.2578978609272979
         },
         "questions": {
-          "texts": 20,
-          "words": 286,
-          "characters": 2108,
-          "tokens": 478,
-          "tokens_per_word": 1.6713286713286712,
-          "tokens_per_character": 0.22675521821631878
+          "texts": 40,
+          "words": 599,
+          "characters": 4427,
+          "tokens": 972,
+          "tokens_per_word": 1.6227045075125208,
+          "tokens_per_character": 0.2195617799864468
         },
         "python_code": {
           "texts": 1,
