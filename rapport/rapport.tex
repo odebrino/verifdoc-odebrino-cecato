@@ -40,7 +40,7 @@ For interactive documentation lookup, use symbol-based hybrid ranking with one p
 \section{Data}
 The curated corpus has 92 symbols, 6,754 words, and 10,802 Qwen3 or 11,731 SmolLM2 tokens. It preserves the course extract, supplements version-specific descriptions and records source licenses in \api{data/SOURCES.md}. The question bank has seven questions in each of parameter, default, exception and reformulation, and six each in comparison and nonexistence. The code benchmark covers 15 tasks, seven of them difficult. The tests check numerical values, signed angles, correlations, exact cancellation and output types.
 
-The recorded controls in path{resultats/assertion-controls.json} show 15 reference passes and 15 empty-function failures. The model-trial replay uses the same hidden assertions. Its inputs are the saved generated candidates. The generation requests contain the statement and, in the retrieval setting, supplied passages. The format split uses disjoint API symbols and excludes the original symbols in the alias experiment. It contains 186 examples available for adaptation and 30 held-out examples. Adaptation used 159 for training and 27 for development, split by symbol.
+The recorded controls in \path{resultats/assertion-controls.json} show 15 reference passes and 15 empty-function failures. The model-trial replay uses the same hidden assertions. Its inputs are the saved generated candidates. The generation requests contain the statement and, in the retrieval setting, supplied passages. The format split uses disjoint API symbols and excludes the original symbols in the alias experiment. It contains 186 examples available for adaptation and 30 held-out examples. Adaptation used 159 for training and 27 for development, split by symbol.
 
 The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. Reciprocal question and task review, manual format-example review and task assertion authorship remain open. The automated checks validate counts, evidence strings, imports and the presence of substantive task assertions.
 
@@ -144,7 +144,7 @@ With \path{qwen3:4b-instruct-2507-q4_K_M}, 40 of 75 one-shot replies reached the
 \input{\results/tableaux/coding-budget.tex}
 \end{center}
 
-The longer cap yielded more complete replies and passes on three additional tasks. The 22 passing trials came from five tasks, with all five trials passing on two tasks. These scores apply to the larger instruction checkpoint under one-shot retrieval.
+The longer cap yielded more complete replies and passes on three additional tasks. The 22 passing trials came from five tasks, with all five trials passing on two tasks. These scores apply to the larger instruction checkpoint under one-shot retrieval. A cold spot-check on T03 produced different candidates with the same requests. Repeat the full request order when comparing the runs.
 
 \clearpage
 \subsection*{Threat model}

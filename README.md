@@ -114,7 +114,7 @@ The base and adapter follow-up rows and adapter checksum are in `resultats/forma
 
 Use `--device cpu` for the CPU condition. Add `--case H11-1 --case H11-2 --adapter-only` and pass both `--budget 100 --budget 128` for the two-case spot-check. Each command needs a new output file.
 
-For a fresh one-shot coding budget trial, pull `qwen3:4b-instruct-2507-q4_K_M` and use the saved 256-token requests. The repeat verifies the model digest and changes only the generation cap. The replay uses the frozen assertions locally.
+For a fresh one-shot coding budget trial, use a dedicated Ollama process, pull `qwen3:4b-instruct-2507-q4_K_M` and run the complete saved request order. The repeat verifies the model digest and changes only the generation cap. A cold subset can start with a different prompt-cache state and produce different candidates. The replay uses the frozen assertions locally.
 
 ```bash
 ollama pull qwen3:4b-instruct-2507-q4_K_M
