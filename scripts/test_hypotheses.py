@@ -19,8 +19,8 @@ def h2(rankings):
     by_id = {row["qid"]: row["passages"] for row in rankings if row["config"] == "dense_symbol"}
     for query in queries:
         passages = by_id[query["id"]][:5]
-        evidence = query["evidence"].casefold()
-        evidence_used = {row["id"]: evidence in row["texte"].casefold() for row in passages}
+        evidence = " ".join(query["evidence"].casefold().split())
+        evidence_used = {row["id"]: evidence in " ".join(row["texte"].casefold().split()) for row in passages}
         ordered = sorted(passages, key=lambda row: not evidence_used[row["id"]])
         target = query["expected_symbol"]
         yield dict(id=query["id"], target=target, role=query["role"], required_type=query["required_type"],

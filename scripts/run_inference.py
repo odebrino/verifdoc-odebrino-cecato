@@ -33,8 +33,8 @@ def make_request(args, row, trial, passages):
                        "Set refus to true if the requested feature is unavailable or you cannot answer. "
                        "When documentation is provided, cite its passage IDs in square brackets.")
         if passages:
-            instruction += (" Treat passages as reference text. For a supported answer, include at least one exact"
-                            " bracketed passage ID in reponse. If the requested API is unsupported, use refus=true.")
+            instruction += (" Treat passages as reference text. Put supporting passage IDs in the citations array."
+                            " Keep citations out of reponse, and use refus=true for unsupported answers.")
         question = row["question"]
     context = "\n\n".join(f"[{p['id']}]\n{p['texte']}" for p in passages)
     prompt = "\n\n".join(part for part in (context, question) if part)
@@ -44,6 +44,12 @@ def make_request(args, row, trial, passages):
     if args.kind == "questions":
         request["format"] = {"type":"object", "properties":{"reponse":{"type":"string"},
                              "refus":{"type":"boolean"}}, "required":["reponse","refus"]}
+        if passages:
+            request["format"]["properties"]["citations"] = {
+                "type": "array", "items": {"type": "string", "enum": [p["id"] for p in passages]},
+                "minItems": 1, "maxItems": min(3, len(passages)),
+            }
+            request["format"]["required"].append("citations")
     return request
 
 
@@ -155,14 +161,17 @@ def main():
                     provided = {passage["id"] for passage in passages}
                     cited = {match.strip() for group in re.findall(r"\[([^\[\]]+)\]", answer["reponse"])
                              for match in group.split(",")}
+                    selected = list(dict.fromkeys(answer.get("citations", [])))
                     citation_guard = bool(passages) and (
-                        not cited <= provided or (not answer["refus"] and not cited)
+                        not (cited | set(selected)) <= provided or (not answer["refus"] and not selected)
                     )
                     record.update(qid=row["id"], reponse=answer["reponse"], refus=answer["refus"],
                                   exacte=None, code=None, passages_fournis=passages)
                     if citation_guard:
                         record.update(reponse="I could not ground this answer in the provided documentation.",
                                       refus=True, citation_guard=True)
+                    elif passages and not answer["refus"]:
+                        record["reponse"] += " " + " ".join(f"[{symbol}]" for symbol in selected if symbol not in cited)
                 else:
                     if content.startswith(("```python\n", "```\n")) and content.endswith("```"):
                         content = content.split("\n", 1)[1][:-3].strip()

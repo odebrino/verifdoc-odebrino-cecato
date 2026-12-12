@@ -65,3 +65,7 @@ Before scoring perplexity, Felipe prepared three evaluation categories targeting
 ## 2026-12-12 · Freeze candidate benchmark for measured runs
 
 Use the revised question bank, with the version 3.2.3 wrapper keyword behavior applied to Q20. Keep the existing question IDs and record the revised prompts in separate run files. Compare RAG passage counts 1, 3, 5 and 8. Hold the model, seed and output budget constant across those settings. For decoding use temperatures 0, 0.4, 0.8 and 1.2, five trials each. Preserve the existing eight task statements and add seven statements covering matrix, formatting and propagation APIs. Store the assertions separately from inference requests and reserve student sign-off for the review packet.
+
+## 2026-12-12 · Measure generation after a citation-output correction
+
+The plain-text citation prompt triggered the fallback on nearly all passage-assisted pilot answers. Keep representative rows as failure evidence. Request a structured list of model-selected passage IDs; render those IDs in the evaluator's bracket syntax after checking them against the supplied passages. Repeat all four passage counts. Citation validity checks ID membership. The review packet separately asks whether the cited text supports the claim.
