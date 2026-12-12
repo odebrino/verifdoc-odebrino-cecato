@@ -31,10 +31,10 @@ def complete(args, output):
         run("compare_tokenizers.py", "--questions", questions, "--qwen3", args.qwen3.resolve(),
             "--smollm2", args.smollm2_model.resolve(), stdout=out)
     run("score_perplexity.py", "--local-model", args.smollm2_model.resolve(), "--device", args.model_device,
-        "--output", output, interpreter=args.model_python.resolve())
+        "--output", output, interpreter=args.model_python.absolute())
     run("train_format.py", "--model-path", args.smollm2_model.resolve(), "--adapter", output / "adapter",
-        "--device", args.model_device, "--output", output, interpreter=args.model_python.resolve())
-    run("rank_passages.py", corpus, ranks, questions, tasks, typed, interpreter=args.model_python.resolve())
+        "--device", args.model_device, "--output", output, interpreter=args.model_python.absolute())
+    run("rank_passages.py", corpus, ranks, questions, tasks, typed, interpreter=args.model_python.absolute())
     with (output / "recherche.jsonl").open("w") as out, ranks.open() as source:
         for line in source:
             if json.loads(line)["qid"].startswith("Q"):
