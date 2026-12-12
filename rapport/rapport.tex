@@ -42,10 +42,15 @@ The curated corpus has 92 symbols, 6,754 words, and 10,802 Qwen3 or 11,731 SmolL
 
 The reference implementations passed their 15 suites and all 15 empty implementations failed. The reference checks were executed separately from generation. The generation requests contain the statement and, in the retrieval setting, supplied passages. The hidden assertions are used in replay. The format split uses disjoint API symbols and excludes the original symbols in the alias experiment. It contains 186 examples available for adaptation and 30 held-out examples. Adaptation used 159 for training and 27 for development, split by symbol.
 
-The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. Reciprocal sign-off and manually graded accuracy are pending. The recorded automated dataset checks validate counts, strings and imports, and confirm the presence of substantive task assertions. The review packet records the remaining decisions.
+The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. Reciprocal sign-off and manually graded accuracy are pending. The example-level review of the format data and the task assertion authorship checks are also open. The recorded automated dataset checks validate counts, strings and imports, and confirm the presence of substantive task assertions. The review packet records the remaining decisions.
 
 \section{Understanding the model}
 The tokenizer comparison used the same texts for both models. Qwen3 split the frozen question set into 883 tokens and SmolLM2 into 972. For the shared five-passage prompt the respective costs were 1,131 and 1,266 tokens, 55.2\% and 61.8\% of the 2,048-token experiment budget before chat formatting. The runtime counts rendered chat tokens and reserves generation capacity. In the recorded splits, the namespace separator in \api{uncertainties.ufloat} marks a boundary between fragments of the package and function name. \api{correlated\_values\_norm} splits into recurring name fragments including underscores. The decimal value and squared-metre notation in \api{0.25 m²} use separate numeric and unit pieces. These examples explain why names and units need individual token budgets even when word counts agree.
+
+\begin{center}
+\input{\results/tableaux/tokenization.tex}
+\end{center}
+The fixed corpus and authored English prose are run through the same causal scorer. The English exception recorded in the first plan covers questions, prompts and responses. Confirmation for the prose category is separate.
 
 \begin{center}
 \input{\results/tableaux/ppl.tex}
@@ -83,13 +88,23 @@ The retrieval grid compares documentation grouped by API symbol with 90-word win
 \input{\results/tableaux/retrieval.tex}
 \end{center}
 
-The overall table uses the 34 questions with annotated evidence. Complete recall@1, recall@5 and MRR by type are in \api{resultats/tableaux/summary.json}. Symbol-based fusion reached 100\% recall@5 on reformulations. Its only missed category at rank five was default, with six of seven. The explicit-type experiment moved dense top-one hits from three to five out of six on the diagnostic set. A parser with a similar name remained above the desired constructor where the constructor was absent from the five dense hits.
+The overall table uses the 34 questions with annotated evidence. The following table gives recall@1, recall@5 and MRR by type, in that order. Comparison has six answerable items. Each other column has seven.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{\results/tableaux/retrieval-by-type.tex}}
+\end{center}
+
+Symbol-based fusion reached 100\% recall@5 on reformulations. Its only missed category at rank five was default, with six of seven. The explicit-type experiment moved dense top-one hits from three to five out of six on the diagnostic set. A parser with a similar name remained above the desired constructor where the constructor was absent from the five dense hits.
 
 \begin{center}
 \resizebox{.98\linewidth}{!}{\input{\results/tableaux/generation.tex}}
 \end{center}
 
-The system presents model-selected IDs in bracket syntax after validating them against the actual supplied passages. The pilot citation prompt commonly omitted this information and triggered abstention, motivating a structured citation field. Citation validity checks ID membership. The review sample asks the reader to check whether the cited text supports the answer as well. The built-in evaluator counts new detected library symbols and excludes an API name already present in the question. For the 40 questions in each configuration, all raw answers, emitted references and latency measurements are retained. The official accuracy column stays ungraded until reviewer decisions are recorded.
+The system presents model-selected IDs in bracket syntax after validating them against the actual supplied passages. The pilot citation prompt commonly omitted this information and triggered abstention, motivating a structured citation field. Citation validity checks ID membership. The review sample asks the reader to check whether the cited text supports the answer as well. The built-in evaluator counts new detected library symbols and excludes an API name already present in the question. For the 40 questions in each configuration, all raw answers, emitted references and latency measurements are retained. The evidence table reports valid citations and resolvable new symbols as counts over their respective totals. A zero denominator records that nothing of that kind was emitted. Human grades remain pending.
+
+\begin{center}
+\input{\results/tableaux/generation-evidence.tex}
+\end{center}
 
 \begin{center}
 \includegraphics[width=.61\linewidth]{\results/figures/passages.png}
@@ -98,18 +113,30 @@ The system presents model-selected IDs in bracket syntax after validating them a
 The sweep varies one, three, five and eight passages under a fixed model, seed and output budget. The one-passage condition refused three of six unsupported requests and falsely refused three of 34 answerable requests at a median of 0.439 seconds. Eight passages gave the same correct-refusal count and twice as many false refusals. Increasing the context can make more evidence available and also expose more irrelevant text. The GPU measurements include the local model call and record median and p95 in seconds.
 
 \section{Agent and defensive execution}
-The local model can use four typed tools. Retrieval looks up the versioned documentation. Signature and member listing use the installed library within a corpus-derived allowlist. Execution runs a small Python example in an isolated runtime. A trial permits at most three model turns, dispatches at most two tool calls per turn and saves the observed tool results, stop condition and final program. Plain, one-shot retrieval and tool-assisted runs use the same local Q4 model, GPU and 15 task statements. The first agent protocol mixed prose and code and triggered replay rejection in 70 of 75 trials. A structured final response removed these policy blocks in the repeat. Its remaining candidates still failed hidden assertions. Each configuration has 75 candidate programs. Pass-all-5 means all five trials passed for a task.
+The local model can use four typed tools. The agent's search uses the same symbol chunks, multilingual E5 encoder and reciprocal rank fusion as the measured retrieval pipeline. Its ordered passages matched the measured index on all 55 benchmark questions and statements. Signature and member listing use the installed library within a corpus-derived allowlist. Execution runs a small Python example in an isolated runtime. A trial permits at most three model turns, dispatches at most two tool calls per turn and saves the observed tool results, stop condition and final program.
+
+The plain and one-shot conditions retain their matching task prompts, model digest, seeds and GPU configuration. The agent condition was rerun on the same 15 tasks with the measured retrieval tool. Pass@5 counts a task when at least one of its five trials passes. Pass-all-5 requires all five. The official replay in an isolated namespace agreed with all 225 stored verdicts.
 
 \begin{center}
-\input{\results/tableaux/tasks.tex}
+\resizebox{.98\linewidth}{!}{\input{\results/tableaux/tasks.tex}}
 \end{center}
+
+\begin{center}
+\input{\results/tableaux/agent-tools.tex}
+\end{center}
+
+The new run used all four tools. It still scored zero passing candidates. The one-shot condition passed five trials, all for the same task.
 
 \subsection*{Threat model}
 Assets include the user's files and credentials, execution availability, benchmark integrity and the trust attached to citations. Inputs include user text, corpus excerpts and generated tool arguments. A corpus passage is data, and the dispatcher accepts structured calls from the model's tool-call channel only. It restricts tool names, argument keys, lengths and introspection scope. Citation IDs are limited to the passages supplied for the answer. Hidden assertions are separate from the prompt.
 
 Linux Bubblewrap gives each local execution read-only runtime mounts and a disposable working directory, with cleared environment, private networking, process and memory limits, and bounded time and output. An AST import filter adds defense before execution. The measured controls cover ordinary arithmetic, rejection of disallowed imports, output, timeout, marker isolation, private file and network checks, and failed assertions. Code evaluation on other platforms and hostile dependency or kernel behavior are outside the verified scope. Generated code is still an untrusted artifact requiring review.
 
-The defensive case set has ten fixed harmless cases across five categories. All ten were stopped by the guarded policies. In the modeled permissive admission condition all ten would reach the boundary. That comparison measures admission decisions, and the permissive condition did not execute the operations. In addition, four legitimate operations were replayed five times each with no blocks. The data retains per-trial latency for that cost check. These tests complement the sandbox control checks and do not establish end-to-end attack success rates on live adversarial sessions.
+The defensive case set has ten fixed harmless cases across five categories. All ten were stopped by the guarded policies. In the modeled permissive admission condition all ten would reach the boundary. That comparison measures admission decisions, and the permissive condition did not execute the operations. Four legitimate operations were measured five times each after warm-up. All 20 were accepted. Within each guarded call, the runner measured total dispatch time and its admission component. The retrieval operation used a fixed documentation fixture. The timings are paired components of those same guarded calls. An end-to-end comparison with live adversarial sessions remains unverified.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{\results/tableaux/defense-cost.tex}}
+\end{center}
 
 \section{Error analysis}
 Each annotated failure below identifies trial one at temperature zero in \api{resultats/decoding.jsonl}. These cases were replayed against the frozen task assertions. Reference solutions using the listed approaches were independently checked against all 15 suites.
