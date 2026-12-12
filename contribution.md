@@ -13,7 +13,9 @@ Draft for Rafael’s review and signature. His assigned role is A.
 | Measured tokenization for both models and the budget for a five-passage prompt. | `scripts/compare_tokenizers.py`, `resultats/pilote/tokenisation.json` · 1c14a6d, b406aca, 4393b9d |
 | The implementation for A’s work produced 40 plain responses, 160 decoding candidates, eight paired Q4/Q8 CPU measurements and an isolated replay runner. | `scripts/`, `src/verifdoc/sandbox.py`, `resultats/pilote/` · 56374d4, 4393b9d, 3ea28bf |
 
-Hidden assertions, personal correctness judgments and reciprocal sign-off are pending.
+Rafael personally reviewed and confirmed the 100 answer correctness judgments, covering the same 20 questions in each of five configurations. See `resultats/generation.jsonl` and `resultats/tableaux/generation-evidence.tex`.
+
+Hidden assertion authorship and reciprocal sign-off are pending.
 
 ## Felipe Cecato
 
@@ -26,4 +28,4 @@ The contribution record remains open for both signatures.
 
 ## Final integration
 
-The final integration branch contains the evaluation bank, model measurements, bounded agent, isolated replay and report pipeline. The history preserves the original commits and records each change under its actual repository identity. The pending review files cover reciprocal question and task review and generation accuracy decisions.
+The final integration branch contains the evaluation bank, model measurements, bounded agent, isolated replay and report pipeline. The history preserves the original commits and records each change under its actual repository identity. Reciprocal question and task review and manual format-example review are pending.
