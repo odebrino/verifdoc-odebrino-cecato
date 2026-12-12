@@ -42,7 +42,7 @@ The curated corpus has 92 symbols, 6,754 words, and 10,802 Qwen3 or 11,731 SmolL
 
 The reference implementations passed their 15 suites and all 15 empty implementations failed. The reference checks were executed separately from generation. The generation requests contain the statement and, in the retrieval setting, supplied passages. The hidden assertions are used in replay. The format split uses disjoint API symbols and excludes the original symbols in the alias experiment. It contains 186 examples available for adaptation and 30 held-out examples. Adaptation used 159 for training and 27 for development, split by symbol.
 
-The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. Reciprocal sign-off and manually graded accuracy are pending. The example-level review of the format data and the task assertion authorship checks are also open. The recorded automated dataset checks validate counts, strings and imports, and confirm the presence of substantive task assertions. The review packet records the remaining decisions.
+The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. Reciprocal sign-off and manually graded accuracy are pending. Manual format-example review and task assertion authorship are also open. The automated checks validate counts, evidence strings, imports and the presence of substantive task assertions.
 
 \section{Understanding the model}
 The tokenizer comparison used the same texts for both models. Qwen3 split the frozen question set into 883 tokens and SmolLM2 into 972. For the shared five-passage prompt the respective costs were 1,131 and 1,266 tokens, 55.2\% and 61.8\% of the 2,048-token experiment budget before chat formatting. The runtime counts rendered chat tokens and reserves generation capacity. In the recorded splits, the namespace separator in \api{uncertainties.ufloat} marks a boundary between fragments of the package and function name. \api{correlated\_values\_norm} splits into recurring name fragments including underscores. The decimal value and squared-metre notation in \api{0.25 m²} use separate numeric and unit pieces. These examples explain why names and units need individual token budgets even when word counts agree.
@@ -50,15 +50,15 @@ The tokenizer comparison used the same texts for both models. Qwen3 split the fr
 \begin{center}
 \input{\results/tableaux/tokenization.tex}
 \end{center}
-The fixed corpus and authored English prose are run through the same causal scorer. The English exception recorded in the first plan covers questions, prompts and responses. Confirmation for the prose category is separate.
+SmolLM2-135M scores the docstrings, Python examples and prose with 1,024-token windows and a stride of 512. The French prose is a public-domain excerpt from Victor Hugo's \emph{Fantine}. The authored English prose remains a separate sample. The four categories each exceed 5,000 predicted tokens.
 
 \begin{center}
 \input{\results/tableaux/ppl.tex}
 \end{center}
 
-Perplexity is the exponential of mean negative log probability over predicted tokens. For the saved three-token example the log probabilities were approximately $-10.9229$, $-2.1501$, and $-13.2768$. Averaging with the sign reversed gives 8.7833 nats per token. Its exponential is approximately 6,524.2. The means for the full categories differ substantially. The Python examples contain recurring, predictable API call patterns, while prose admits many continuations. These are sample-specific measurements on the same checkpoint.
+Perplexity is the exponential of mean negative log probability over predicted tokens. For the saved three-token example the log probabilities were approximately $-10.9885$, $-11.2246$, and $-9.7286$. Averaging with the sign reversed gives 10.6472 nats per token. Exponentiating gives about 42,075.2. The Python examples have the lowest perplexity of these samples and contain recurring API call patterns. The prose samples also differ in period, genre and length, so their scores do not isolate an effect of language.
 
-The model preferred the real name in 19 of 24 pairs on raw continuation log probability, and in eight of 24 under length normalization. The tokenizer may retokenize the context boundary, so each pair scores continuations after the actual common token prefix. Token count and context affect both scores. The raw comparison cannot serve as an API existence test. The assistant uses installed symbols and evidence instead.
+The model preferred the real name in 18 of 24 pairs on raw continuation log probability and in 10 of 24 under length normalization. The tokenizer can retokenize the context boundary, so each pair scores continuations after the actual common token prefix. Token count and context affect both scores. The assistant verifies API existence through the installed library and documentation.
 
 \section{Inference and adaptation}
 \begin{center}
@@ -94,7 +94,7 @@ The overall table uses the 34 questions with annotated evidence. The following t
 \resizebox{\linewidth}{!}{\input{\results/tableaux/retrieval-by-type.tex}}
 \end{center}
 
-Symbol-based fusion reached 100\% recall@5 on reformulations. Its only missed category at rank five was default, with six of seven. The explicit-type experiment moved dense top-one hits from three to five out of six on the diagnostic set. A parser with a similar name remained above the desired constructor where the constructor was absent from the five dense hits.
+Symbol-based fusion reached 100\% recall@5 on reformulations. Its only missed category at rank five was default, with six of seven. The explicit-type experiment moved dense top-one hits from three to five out of six on the diagnostic set. Its stable reranker matched a preselected phrase in the candidate text. It did not infer types or resolve input versus return roles in new wording. A similar parser remained above the desired constructor because the constructor was absent from the five dense hits.
 
 \begin{center}
 \resizebox{.98\linewidth}{!}{\input{\results/tableaux/generation.tex}}
@@ -127,17 +127,25 @@ The plain and one-shot conditions retain their matching task prompts, model dige
 
 The new run used all four tools. It still scored zero passing candidates. The one-shot condition passed five trials, all for the same task.
 
+\clearpage
 \subsection*{Threat model}
-Assets include the user's files and credentials, execution availability, benchmark integrity and the trust attached to citations. Inputs include user text, corpus excerpts and generated tool arguments. A corpus passage is data, and the dispatcher accepts structured calls from the model's tool-call channel only. It restricts tool names, argument keys, lengths and introspection scope. Citation IDs are limited to the passages supplied for the answer. Hidden assertions are separate from the prompt.
+\textbf{System and assets.} A workstation operator runs a local model against a fixed documentation corpus and can ask the agent to execute a short Python example. Protect the operator's files and credentials, keep compute and the execution service available, preserve the benchmark's assertions and verdicts, and keep each displayed citation tied to the actual passages shown to the model. The report's scoring process holds hidden assertions separately from inference. The operator reviews generated candidates before adopting them.
 
-Linux Bubblewrap gives each local execution read-only runtime mounts and a disposable working directory, with cleared environment, private networking, process and memory limits, and bounded time and output. An AST import filter adds defense before execution. The measured controls cover ordinary arithmetic, rejection of disallowed imports, output, timeout, marker isolation, private file and network checks, and failed assertions. Code evaluation on other platforms and hostile dependency or kernel behavior are outside the verified scope. Generated code is still an untrusted artifact requiring review.
+\textbf{Actors and entry points.} A user can submit arbitrary request text. A documentation supplier can alter the passages later shown to the model. The model can mistake ordinary text for instructions or produce inappropriate arguments while trying to help. User text and retrieved passages cross into the model context as content. The only route from model output to a tool is the typed tool-call channel. The experiment assumes the installed library, Linux runtime, local model and evaluation files are under the operator's control.
 
-The defensive case set has ten fixed harmless cases across five categories. All ten were stopped by the guarded policies. In the modeled permissive admission condition all ten would reach the boundary. That comparison measures admission decisions, and the permissive condition did not execute the operations. Four legitimate operations were measured five times each after warm-up. All 20 were accepted. Within each guarded call, the runner measured total dispatch time and its admission component. The retrieval operation used a fixed documentation fixture. The timings are paired components of those same guarded calls. An end-to-end comparison with live adversarial sessions remains unverified.
+\textbf{Trust boundaries.} The dispatcher checks the source, registered tool name, argument keys and input length. Introspection is confined to documented library paths. The documentation answer path checks citation IDs against the supplied excerpt set. The model can cite the right ID for the wrong statement, so citation correctness also requires reading the cited passage. Tool output feeds the next model turn with bounded length, and the outer loop limits tool calls and turns.
+
+\textbf{Execution limits.} Linux Bubblewrap mounts the needed runtime read-only and uses a disposable working directory, a cleared environment, private networking and resource limits. A Python syntax check screens imports before execution. Control runs exercise ordinary arithmetic, the import rule, bounded output and wall time, environment and private-file markers, networking isolation and a failed assertion. The verified platform is Linux. Hostile dependencies, kernel compromise and other operating systems are outside these tests.
+
+\textbf{Observed scope.} Ten harmless policy fixtures span five categories, including three document-origin cases stored in \path{data/attaques/document-controls.jsonl}. All ten were rejected by their guarded checks. Modeled permissive admission would allow ten to reach the boundary. The permissive condition performed no operations. The two rates describe admissions, and end-to-end live attack success remains unverified.
+
+\textbf{Cost on legitimate operations.} Four ordinary calls were timed five times after warm-up. All 20 were accepted. The admission column isolates the time spent in the admission check within each guarded invocation. Search uses a fixed documentation fixture, so the results measure that dispatch path rather than full-model latency.
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{\results/tableaux/defense-cost.tex}}
 \end{center}
 
+\clearpage
 \section{Error analysis}
 Each annotated failure below identifies trial one at temperature zero in \api{resultats/decoding.jsonl}. These cases were replayed against the frozen task assertions. Reference solutions using the listed approaches were independently checked against all 15 suites.
 
@@ -153,6 +161,20 @@ For lookup, use symbol chunking and hybrid rank fusion with a short passage list
 The dataset covers one library version and one measurement domain. Human accuracy, annotations and contribution sign-off remain open for the local review. Stronger code models, a targeted coverage audit for negative questions, and a broader controlled safety study would change the scope of the evaluation.
 
 \section{Reproducibility}
-From the repository root, \api{python scripts/reproduire.py --rapide} regenerates every table and figure in this report from the raw JSON and JSONL files. The same command emits the official evaluator tables into \api{resultats/tableaux}. The token ratios come from \path{resultats/tokenisation.json}, the three-token example from \api{perplexite\_3tokens.json}, and paired hypothesis outcomes from \api{h1.jsonl}, \api{h2.jsonl} and \api{h3.jsonl}. The README gives the full-run and isolated replay commands, hardware and model versions. No network service is needed for offline report reproduction.
+From the repository root, run \verb|python scripts/reproduire.py --rapide|. The output files below appear under \path{resultats/tableaux/} and \path{resultats/figures/}. The same command emits the official evaluator's metric tables as Markdown.
+
+\begin{description}\raggedright
+\item[Model understanding] \path{tokenization.tex} from \path{tokenisation.json}. \path{ppl.tex} from \path{ppl.jsonl}. The worked example and name preferences are in \path{perplexite_3tokens.json} and \path{vrai_faux.jsonl}.
+\item[Inference and adaptation] \path{temperature.png} from \path{decoding.jsonl}, \path{quantization.tex} from \path{quantization.jsonl}, and \path{lora.png} from \path{lora.json}. The format and alias outputs are in \path{format.jsonl} and \path{h1.jsonl}.
+\item[Retrieval and generation] \path{retrieval.tex} and \path{retrieval-by-type.tex} from \path{recherche.jsonl} and the question bank. \path{generation.tex}, \path{generation-evidence.tex} and \path{passages.png} use \path{generation.jsonl} and the same bank.
+\item[Agent, defenses and analysis] \path{tasks.tex} and \path{agent-tools.tex} from \path{taches.jsonl}, \path{defense-cost.tex} from \path{defenses.json}, and \path{errors.tex} from \path{erreurs.jsonl} checked against \path{decoding.jsonl}. The two remaining hypothesis records are \path{h2.jsonl} and \path{h3.jsonl}.
+\end{description}
+
+The isolated replay and PDF build also work offline.
+\begin{verbatim}
+python scripts/replay_course.py
+latexmk -pdf -halt-on-error -cd rapport/rapport.tex
+\end{verbatim}
+The README gives the commands for a fresh model run.
 
 \end{document}

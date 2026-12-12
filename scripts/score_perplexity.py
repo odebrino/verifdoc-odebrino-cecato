@@ -210,7 +210,7 @@ def main() -> None:
         cat_logprob = 0.0
         cat_tokens = 0
         for idx, text in enumerate(texts):
-            ids = tokenizer.encode(text, add_special_tokens=False)
+            ids = tokenizer.encode(text, add_special_tokens=False, verbose=False)
             lp, n_tok = score_token_sequence(model, ids, device, args.max_length, args.stride)
             if n_tok == 0:
                 continue

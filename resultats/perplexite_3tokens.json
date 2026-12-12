@@ -6,26 +6,26 @@
       "context_text": "from",
       "token_id": 26230,
       "token_piece": "Ġuncertainties",
-      "prob": 1.8040047462874543e-05,
-      "logprob_nat": -10.922916412353516
+      "prob": 1.6895448990263805e-05,
+      "logprob_nat": -10.988466262817383
     },
     {
       "step": 2,
       "context_text": "from uncertainties",
       "token_id": 752,
       "token_piece": "Ġimport",
-      "prob": 0.11647034480602401,
-      "logprob_nat": -2.150118589401245
+      "prob": 1.334194226620554e-05,
+      "logprob_nat": -11.224597930908203
     },
     {
       "step": 3,
       "context_text": "from uncertainties import",
       "token_id": 17829,
       "token_piece": "Ġcorrelated",
-      "prob": 1.7138345561353792e-06,
-      "logprob_nat": -13.276777267456055
+      "prob": 5.9556890015450096e-05,
+      "logprob_nat": -9.728578567504883
     }
   ],
-  "mean_nll_nats": 8.783270756403605,
-  "perplexity": 6524.1813218511525
+  "mean_nll_nats": 10.64721425374349,
+  "perplexity": 42075.22024992611
 }
