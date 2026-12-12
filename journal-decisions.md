@@ -69,3 +69,7 @@ Use the revised question bank, with the version 3.2.3 wrapper keyword behavior a
 ## 2026-12-12 · Measure generation after a citation-output correction
 
 The plain-text citation prompt triggered the fallback on nearly all passage-assisted pilot answers. Keep representative rows as failure evidence. Request a structured list of model-selected passage IDs; render those IDs in the evaluator's bracket syntax after checking them against the supplied passages. Repeat all four passage counts. Citation validity checks ID membership. The review packet separately asks whether the cited text supports the claim.
+
+## 2026-12-12 · Separate code parsing from model tool use
+
+The first 75 agent runs returned mostly prose around incomplete code and yielded a high replay rejection rate. Retain the traces for the failure analysis. Extract a complete fenced Python function when present. Otherwise use a bounded final turn with a structured code field, validate syntax, and preserve the original text so output failures and execution failures remain distinguishable. Repeat the 75 agent trials with the code budget and device unchanged.

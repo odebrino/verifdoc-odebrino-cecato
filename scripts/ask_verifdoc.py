@@ -14,7 +14,7 @@ def main():
     parser.add_argument("--task", action="store_true")
     parser.add_argument("--encoder", type=Path)
     parser.add_argument("--tokenizer", type=Path)
-    parser.add_argument("--passages", type=int, default=5, choices=range(1, 11))
+    parser.add_argument("--passages", type=int, default=1, choices=range(1, 11))
     args = parser.parse_args()
     corpus = read_rows(Path("data/corpus/uncertainties.jsonl"))
     if args.task:
