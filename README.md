@@ -32,12 +32,14 @@ For a documentation answer, use the model environment and the cached multilingua
 /path/to/verifdoc-model-env/bin/python scripts/ask_verifdoc.py \
   "How can I obtain the shared covariance of two uncertain readings?"
 /path/to/verifdoc-model-env/bin/python scripts/ask_verifdoc.py --task \
-  "Write reading_std(x) to return the standard deviation of an exact or uncertain scalar."
+  "Write reading_std(x) using uncertainties.std_dev(x) for an exact or uncertain scalar."
 python scripts/ask_verifdoc.py --agent --retrieval-python /path/to/verifdoc-model-env/bin/python \
-  "Write reading_std(x) to return the standard deviation of an exact or uncertain scalar."
+  "Write reading_std(x) using uncertainties.std_dev(x) for an exact or uncertain scalar."
 ```
 
 Set `OLLAMA_HOST` when the local Ollama endpoint differs from `http://127.0.0.1:11434`. The documentation command also accepts `--encoder` and `--tokenizer` for pre-cached checkpoints. Published repository data contains documentation, prompts, trajectories and model outputs. Model weights and the adapter stay in a separate local cache.
+
+The coding example supplies the relevant API explicitly. For a candidate function, check that `reading_std(2.0)` returns `0.0` and that `reading_std(ufloat(2.0, 0.1))` returns `0.1` in the sandbox. The benchmark uses its frozen task statements and reports the measured success rates.
 
 ### Hardware (matériel)
 
@@ -54,14 +56,15 @@ python scripts/replay_course.py
 
 The fast command runs offline. It generates `resultats/tableaux/` and `resultats/figures/` from recorded results. The supplied evaluator's task replay is invoked inside a disposable, offline Linux namespace by `scripts/replay_course.py`. The official checker prints findings even when the process exits successfully. Inspect the report for the grading conditions that still need manual evidence.
 
-For a new experiment run, prepare local checkpoints matching the manifest and pass separate output and model paths. The current `OLLAMA_HOST` is used for the GPU comparison, and `--ollama-cpu` identifies the CPU endpoint. Use two different server processes if the hardware differs. A complete run takes longer than the offline report build and writes a new set of results outside the repository.
+For a new experiment run, prepare local checkpoints matching the manifest and pass separate output and model paths. SmolLM2-135M scores the perplexity categories and API-name pairs. SmolLM2-360M-Instruct supplies the second tokenizer and the format adapter. The current `OLLAMA_HOST` is used for the GPU comparison, and `--ollama-cpu` identifies the CPU endpoint. Use two different server processes if the hardware differs. A complete run takes longer than the offline report build and writes a new set of results outside the repository.
 
 ```bash
 OLLAMA_HOST=http://127.0.0.1:11434 python scripts/reproduire.py --complet \
   --output /path/to/new-run \
   --model-python /path/to/verifdoc-model-env/bin/python \
   --qwen3 /path/to/qwen3-tokenizer \
-  --smollm2-model /path/to/smollm2-checkpoint \
+  --smollm2-model /path/to/smollm2-360m-instruct-checkpoint \
+  --perplexity-model /path/to/smollm2-135m-checkpoint \
   --ollama-cpu http://127.0.0.1:11435
 ```
 

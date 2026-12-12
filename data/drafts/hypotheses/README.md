@@ -1,7 +1,7 @@
-# Paired experiment inputs
+# Paired hypothesis inputs
 
-These December 9 drafts operationalize the team's three hypotheses. The generated question wording here is for separate diagnostics. Keep these records outside the 40-question benchmark. Rafael reviews the targets before a scientific run.
+These are the fixed diagnostic inputs for the three hypotheses in the first project plan.
 
-- H1 contains 15 pairs. Only the documented function name changes between the two passages. Keep the system message, task and decoding settings constant. Verify that held-out prompts, tasks and aliases are absent from Felipe's adapter training data, then record the matched outputs. The comparison counts tasks where both outputs call the corresponding name in their code.
-- H2 contains six queries with a preassigned input or return type, target and supporting corpus fragment. Rafael checks whether each target is unique. Once the five dense hits per query exist, record type-role evidence for each candidate and apply the planned stable ordering. Report top-one hits before and after.
-- H3 uses five difficult tasks. The current difficult A tasks are T01, T04, T05 and T06. Before any scores are inspected, freeze the five task IDs, public examples and five ordered candidate IDs per task. Keep the student-authored hidden assertions separate. If no candidate passes the public example, use the first candidate. The fifth task and verified examples remain open.
+- H1 uses 15 pairs of passages that differ only in the API name. Each model condition sees paired prompts with the same decoding settings. A pair counts when both valid JSON replies contain a call to the corresponding name in their code field.
+- H2 uses six queries with a preassigned input or return type, target symbol and supporting phrase. The script promotes dense top-five candidates whose normalized text contains that phrase, preserving their relative order.
+- H3 selects among five ordered temperature-zero candidates for each of T01, T04, T05, T06 and T09. It selects the first candidate that passes the public example, or the first candidate if none passes. Separate assertions score the selected solution.
