@@ -1,48 +1,70 @@
 # VérifDoc for uncertainties
 
-Rafael Ode Brino and Felipe Cecato · Group 2 · ENSTA, December 2026
+ENSTA Group 2 · Rafael Ode Brino and Felipe Cecato · December 2026
 
-We are building a local assistant that answers questions in English about the Python package `uncertainties`, cites the relevant documentation and checks generated code. A motivating case is the difference between two sensor readings that share a calibration error.
+VérifDoc is a local documentation assistant for `uncertainties==3.2.3`. It retrieves English API documentation, returns cited answers and can construct candidate Python functions through a bounded tool-calling loop. The shared-calibration example shows why correlation matters when subtracting two measurements.
 
-The project uses English for documentation, evaluation questions, prompts, and assistant responses.
+## Run locally
 
-## Project plan
-
-The first deliverable is [the project plan](plan/livrable-1-plan.pdf), with its [LaTeX source](plan/livrable-1-plan.tex). Build it from the repository root with `latexmk -pdf -cd plan/livrable-1-plan.tex`.
-
-## Getting started
-
-On Linux, use the following commands to install the library and run the course evaluator's built-in demonstration.
+Use Linux with a system Python for the sandbox runtime, Bubblewrap, util-linux, and a local Ollama server. Cache `qwen3:1.7b` and `qwen3:1.7b-q8_0` in Ollama. On the reference machine the first tag is Q4_K_M and the second is Q8_0. Record model digests before comparison.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python evaluer.py demo
+python scripts/check_sandbox.py
+python data/examples/shared_calibration.py
 ```
+
+Use a separate Python environment with PyTorch for model scoring, dense encoding and adapter training. The measured version used Python 3.12.16 and PyTorch 2.8.0 with CUDA 12.8. For the measured Linux CUDA setup, install Torch from its wheel index, then the pinned project model dependencies and the base requirements into that environment.
+
+```bash
+python3.12 -m venv /path/to/verifdoc-model-env
+/path/to/verifdoc-model-env/bin/python -m pip install \
+  --index-url https://download.pytorch.org/whl/cu128 'torch==2.8.0+cu128'
+/path/to/verifdoc-model-env/bin/python -m pip install -r requirements.txt -r requirements-models.txt
+```
+
+For a documentation answer, use the model environment and the cached multilingual E5 and Qwen3 tokenizer. For a coding task, use the system-based environment so the tool can launch the sandbox. The command returns a candidate program and a trace.
+
+```bash
+/path/to/verifdoc-model-env/bin/python scripts/ask_verifdoc.py \
+  "How can I obtain the shared covariance of two uncertain readings?"
+python scripts/ask_verifdoc.py --task \
+  "Write reading_std(x) to return the standard deviation of an exact or uncertain scalar."
+```
+
+Set `OLLAMA_HOST` when the local Ollama endpoint differs from `http://127.0.0.1:11434`. The documentation command also accepts `--encoder` and `--tokenizer` for pre-cached checkpoints. Published repository data contains documentation, prompts, trajectories and model outputs. Model weights and the adapter stay in a separate local cache.
 
 ### Hardware (matériel)
 
-The reference machine runs Arch Linux on an Intel Core i9-13900H with 15.3 GiB of usable RAM and an NVIDIA GeForce RTX 4060 Laptop GPU. Planned models and roles are recorded in `verifdoc.json`.
+Reference machine: Arch Linux, Intel Core i9-13900H, 15.3 GiB usable RAM, NVIDIA GeForce RTX 4060 Laptop GPU. Decoding and paired quantization measurements used Ollama 0.40.18 on CPU. The matched generation and three-condition agent runs used Ollama 0.40.21 with CUDA. The same Q4 weights and prompt protocol are used within each comparison. The E5 ranking ran on CPU. The causal scorer and LoRA used CUDA on the local GPU. Model names, revisions and roles are recorded in `verifdoc.json` and raw results.
 
-## Tokenizer comparison
+## Reproduce the report
 
-After installing the requirements, run `python scripts/compare_tokenizers.py` from the repository root. The script downloads the pinned tokenizer files on first use and prints JSON. Local copies of the files can be supplied with `--qwen3` and `--smollm2`. The pilot uses the draft questions. Use `--questions data/questions.jsonl` once the benchmark questions are available. See the [pilot results](resultats/tokenisation.md) for the measurements and their scope.
+```bash
+python scripts/reproduire.py --rapide
+latexmk -pdf -cd rapport/rapport.tex
+python verifier_depot.py .
+python scripts/replay_course.py
+```
 
-## Materials
+The fast command runs offline. It generates `resultats/tableaux/` and `resultats/figures/` from recorded results. The supplied evaluator's task replay is invoked inside a disposable, offline Linux namespace by `scripts/replay_course.py`. The official checker prints findings even when the process exits successfully. Inspect the report for the grading conditions that still need manual evidence.
 
-The course kit provides the documentation extract in `data/corpus/`, the extractor in `outils/`, the evaluator and the repository checker. Run `python verifier_depot.py .` before each milestone. The checker covers the full project, including later deliverables.
+For a new experiment run, prepare local checkpoints matching the manifest and pass separate output and model paths. The current `OLLAMA_HOST` is used for the GPU comparison, and `--ollama-cpu` identifies the CPU endpoint. Use two different server processes if the hardware differs. A complete run takes longer than the offline report build and writes a new set of results outside the repository.
 
-Original project code is licensed under MIT. The library documentation is distributed under its upstream license, included in `data/`. The supplied course utilities retain their original notices.
+```bash
+OLLAMA_HOST=http://127.0.0.1:11434 python scripts/reproduire.py --complet \
+  --output /path/to/new-run \
+  --model-python /path/to/verifdoc-model-env/bin/python \
+  --qwen3 /path/to/qwen3-tokenizer \
+  --smollm2-model /path/to/smollm2-checkpoint \
+  --ollama-cpu http://127.0.0.1:11435
+```
 
-## Reproducing the December 9 pilot
+Run `python scripts/check_benchmarks.py` to validate the input sizes, task assertions and split boundaries. Review [the final report](rapport/rapport.pdf), [the answer-review packet](rapport/answer-review.csv), and [the review instructions](rapport/review.md) before approving delivery. The earlier two-page project plan is [here](plan/livrable-1-plan.pdf).
 
-Run from the repository root in the project environment. The reference Arch Linux laptop runs the installed Ollama build on its CPU. Set OLLAMA_HOST to the local HTTP server address if it differs from http://127.0.0.1:11434. The pilot uses qwen3:1.7b and stores raw responses separately from final result files.
+## Materials and license
 
-- Run `python scripts/reproduire.py --rapide` to recalculate the available tables and course checks.
-- With Ollama running, use `python scripts/run_inference.py questions resultats/pilote/plain.jsonl data/drafts/questions-felipe.jsonl data/drafts/questions-rafael.jsonl` for the plain answers. Completed trials resume only when the request and model digest match.
-- For passage-assisted generation add `--retrieval FILE --ranking CONFIG --k N` and use the pinned Qwen3 tokenizer. Each passage keeps its ID. The runner caps passage lengths until the rendered prompt fits the context budget with room for generation.
-- Use `python scripts/check_sandbox.py` on Arch Linux with Bubblewrap, util-linux and a system-based project interpreter. The sandbox exposes read-only system libraries and a disposable working directory, isolates the network and caps CPU time, memory and output. The Python import filter checks explicit imports. Isolation relies on Linux and Bubblewrap. These checks cover the tested controls and do not establish protection against a hostile kernel or a compromised dependency.
-- For reviewed, student-authored tests use `python scripts/replay_tasks.py TASKS CANDIDATES OUTPUT`. Only the task statement is sent during code generation. The assertions run during isolated replay. The runner reports missing tests before writing scores.
-- Use `python scripts/compare_quantization.py data/drafts/taches-rafael.jsonl resultats/pilote/quantization.jsonl` for the paired Q4/Q8 timing pilot after both Ollama variants are available. Each model gets one warm-up and the same eight unscored task statements.
-- `python scripts/reproduire.py --complet --output PATH` reruns the currently available plain-answer, four-temperature and quantization pilots into the selected directory. Final RAG and agent experiments require the team's frozen inputs.
+The original code is MIT. The library documentation is distributed under its upstream license, included in `data/`. [Sources and counts](data/SOURCES.md) identifies the extracted and original material. The supplied course utilities retain their original notices.

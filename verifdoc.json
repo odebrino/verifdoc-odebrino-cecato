@@ -24,7 +24,7 @@
       "role": "generation",
       "nom": "qwen3:1.7b",
       "source": "Ollama",
-      "quantification": "Q4_K_M",
+      "quantification": "Q4_K_M; compared with Q8_0",
       "licence": "Apache-2.0",
       "ouverture": "open weights"
     },
@@ -33,16 +33,18 @@
       "nom": "intfloat/multilingual-e5-small",
       "source": "Hugging Face",
       "licence": "MIT",
-      "ouverture": "open weights"
+      "ouverture": "open weights",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
     },
     {
       "role": "lora",
       "nom": "HuggingFaceTB/SmolLM2-360M-Instruct",
       "source": "Hugging Face",
       "licence": "Apache-2.0",
-      "ouverture": "open weights with published training data and code"
+      "ouverture": "open weights with published training data and code",
+      "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
     }
   ],
-  "materiel": "Arch Linux, Intel Core i9-13900H, 15.3 GiB usable RAM, NVIDIA GeForce RTX 4060 Laptop GPU",
+  "materiel": "Arch Linux, Intel Core i9-13900H, 15.3 GiB usable RAM, NVIDIA GeForce RTX 4060 Laptop GPU; Ollama CPU 0.40.18 and CUDA 0.40.21; Torch 2.8.0+cu128",
   "reproduction": "python scripts/reproduire.py --rapide"
 }
