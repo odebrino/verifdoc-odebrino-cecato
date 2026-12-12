@@ -30,7 +30,8 @@ def complete(args, output):
     with (output / "tokenisation.json").open("w") as out:
         run("compare_tokenizers.py", "--questions", questions, "--qwen3", args.qwen3.resolve(),
             "--smollm2", args.smollm2_model.resolve(), stdout=out)
-    run("score_perplexity.py", "--local-model", args.smollm2_model.resolve(), "--device", args.model_device,
+    perplexity_args = ("--local-model", args.perplexity_model.resolve()) if args.perplexity_model else ()
+    run("score_perplexity.py", *perplexity_args, "--device", args.model_device,
         "--output", output, interpreter=args.model_python.absolute())
     run("train_format.py", "--model-path", args.smollm2_model.resolve(), "--adapter", output / "adapter",
         "--device", args.model_device, "--output", output, interpreter=args.model_python.absolute())
@@ -72,6 +73,7 @@ def main():
     parser.add_argument("--model-device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--qwen3", type=Path)
     parser.add_argument("--smollm2-model", type=Path)
+    parser.add_argument("--perplexity-model", type=Path, help="Local copy of the pinned SmolLM2-135M scorer")
     parser.add_argument("--encoder", type=Path, help="Local copy of the pinned E5 checkpoint")
     parser.add_argument("--ollama-cpu")
     args = parser.parse_args()

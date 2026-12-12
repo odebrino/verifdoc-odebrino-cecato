@@ -29,3 +29,5 @@ Counts cover the `doc` field. Words are whitespace-delimited. Each entry is enco
 ## Language-model evaluation material
 
 The Python examples in `ppl/python_examples.py` and the English prose in `ppl/english_prose.txt` are original course-project materials covered by the repository's MIT license. The evaluation script scores them separately from the extracted upstream docstrings. The structured-format dataset also uses licensed course-project and upstream API documentation. The build script keeps training and test symbols disjoint and preserves the original API license notice in this repository.
+
+`ppl/french_prose.txt` contains chapters I through VI of Book One of Victor Hugo's public-domain novel *Les Misérables*, Volume I, *Fantine* (1862). The transcription is from [Project Gutenberg ebook 17489](https://www.gutenberg.org/ebooks/17489), produced by www.ebooksgratuits.com and Chuck Greif. The excerpt preserves the chapter headings and transcription, with normalized line endings and without the ebook front matter. The French prose and the authored English prose are separate samples.

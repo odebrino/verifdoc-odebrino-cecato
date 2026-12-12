@@ -9,8 +9,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODEL = "HuggingFaceTB/SmolLM2-360M-Instruct"
-DEFAULT_REVISION = "a10cc1512eabd3dde888204e902eca88bddb4951"
+DEFAULT_MODEL = "HuggingFaceTB/SmolLM2-135M"
+DEFAULT_REVISION = "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -197,12 +197,11 @@ def main() -> None:
 
     corpus_entries = read_jsonl(ROOT / "data/corpus/uncertainties.jsonl")
     python_text = (ROOT / "data/ppl/python_examples.py").read_text(encoding="utf-8")
-    prose_text = (ROOT / "data/ppl/english_prose.txt").read_text(encoding="utf-8")
-
     categories = {
         "docstrings": [entry["doc"] for entry in corpus_entries if entry.get("doc")],
         "python_code": [python_text],
-        "english_prose": [prose_text],
+        "english_prose": [(ROOT / "data/ppl/english_prose.txt").read_text(encoding="utf-8")],
+        "french_prose": [(ROOT / "data/ppl/french_prose.txt").read_text(encoding="utf-8")],
     }
 
     ppl_records = []

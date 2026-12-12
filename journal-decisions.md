@@ -81,3 +81,7 @@ Before the repeat, fix the agent search to the same symbol-mode reciprocal-rank 
 ## 2026-12-12 · Pair the defensive timing observations
 
 Keep hard isolation and the dispatcher active throughout the measurement. Measure the admission check and total dispatch through the same invocation on fixed benign operations. Attribute only the measured component to admission cost. Record the permission fixture outcomes separately from any claim about live adversarial success.
+
+## 2026-12-12 · Match the causal-scoring checkpoint and prose category to the assignment
+
+Use the listed SmolLM2-135M base checkpoint for causal scoring and retain SmolLM2-360M-Instruct for the format adapter. Add chapters I through VI of Book One of Victor Hugo's public-domain *Fantine* as the French prose sample. Retain the previous English sample as a separate category. Use the same sliding-window settings, three-token demonstration and 24 API-name contexts. Compare names within the new checkpoint and interpret the prose results as measurements on distinct samples.

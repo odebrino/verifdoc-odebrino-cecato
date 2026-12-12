@@ -37,6 +37,14 @@
       "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
     },
     {
+      "role": "perplexity and API-name scoring",
+      "nom": "HuggingFaceTB/SmolLM2-135M",
+      "source": "Hugging Face",
+      "licence": "Apache-2.0",
+      "ouverture": "open weights with published training data and code",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+    },
+    {
       "role": "lora",
       "nom": "HuggingFaceTB/SmolLM2-360M-Instruct",
       "source": "Hugging Face",
