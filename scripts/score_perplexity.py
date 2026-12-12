@@ -245,10 +245,10 @@ def main() -> None:
         device,
     )
 
-    write_jsonl(ROOT / "resultats/ppl.jsonl", ppl_records)
-    write_jsonl(ROOT / "resultats/vrai_faux.jsonl", vf_records)
+    write_jsonl(args.output / "ppl.jsonl", ppl_records)
+    write_jsonl(args.output / "vrai_faux.jsonl", vf_records)
 
-    three_tok_path = ROOT / "resultats/perplexite_3tokens.json"
+    three_tok_path = args.output / "perplexite_3tokens.json"
     three_tok_path.parent.mkdir(parents=True, exist_ok=True)
     three_tok_path.write_text(json.dumps(three_tok, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
