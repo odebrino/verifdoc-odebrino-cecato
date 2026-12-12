@@ -1,80 +1,85 @@
-"""Recalculate the available course tables and the separate draft pilot tables."""
+"""Reproduce report material or repeat local experiments into a new directory."""
 import argparse
-import collections
-import statistics
+import json
+import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
-from run_inference import read_rows
 
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
 
 
-def evaluate(command, *args):
-    subprocess.run([sys.executable, str(ROOT / "evaluer.py"), command, *args], cwd=ROOT, check=True)
+def run(script, *args, interpreter=sys.executable, env=None, stdout=None):
+    subprocess.run([interpreter, SCRIPTS / script, *map(str, args)], cwd=ROOT, env=env, stdout=stdout, check=True)
+
+
+def complete(args, output):
+    if not args.smollm2_model or not args.qwen3 or not args.model_python:
+        raise ValueError("Complete runs require --smollm2-model, --qwen3 and --model-python")
+    raw = output / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    cuda = os.environ.copy()
+    cpu = dict(cuda, OLLAMA_HOST=args.ollama_cpu or cuda.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
+    questions, tasks = ROOT / "data/questions.jsonl", ROOT / "data/taches.jsonl"
+    corpus, typed = ROOT / "data/corpus/uncertainties.jsonl", ROOT / "data/drafts/hypotheses/typed-queries.jsonl"
+    ranks = raw / "rankings.jsonl"
+    run("check_benchmarks.py")
+    run("check_sandbox.py")
+    with (output / "tokenisation.json").open("w") as out:
+        run("compare_tokenizers.py", "--questions", questions, "--qwen3", args.qwen3.resolve(),
+            "--smollm2", args.smollm2_model.resolve(), stdout=out)
+    run("score_perplexity.py", "--local-model", args.smollm2_model.resolve(), "--device", args.model_device,
+        "--output", output, interpreter=args.model_python.resolve())
+    run("train_format.py", "--model-path", args.smollm2_model.resolve(), "--adapter", output / "adapter",
+        "--device", args.model_device, "--output", output, interpreter=args.model_python.resolve())
+    run("rank_passages.py", corpus, ranks, questions, tasks, typed, interpreter=args.model_python.resolve())
+    with (output / "recherche.jsonl").open("w") as out, ranks.open() as source:
+        for line in source:
+            if json.loads(line)["qid"].startswith("Q"):
+                out.write(line)
+    run("test_hypotheses.py", "--rankings", ranks, "--output", output)
+    for temperature in ("0", "0.4", "0.8", "1.2"):
+        run("run_inference.py", "tasks", raw / "decoding.jsonl", tasks, "--temperature", temperature,
+            "--trials", 5, env=cpu)
+    run("compare_quantization.py", tasks, raw / "quantization.jsonl", env=cpu)
+    generation = output / "generation.jsonl"
+    run("run_inference.py", "questions", generation, questions, env=cuda)
+    rank_args = ("--retrieval", ranks, "--ranking", "rrf_symbol", "--tokenizer", args.qwen3.resolve())
+    for k in (1, 3, 5, 8):
+        run("run_inference.py", "questions", generation, questions, *rank_args, "--k", k, env=cuda)
+    run("run_inference.py", "tasks", raw / "agent-plain.jsonl", tasks, "--trials", 5, env=cuda)
+    run("run_inference.py", "tasks", raw / "agent-rag.jsonl", tasks, "--trials", 5, *rank_args, "--k", 5, env=cuda)
+    run("run_agent.py", tasks, raw / "agent.jsonl", env=cuda)
+    run("finalize_tasks.py", raw, output)
+    run("test_hypotheses.py", "--decoding", output / "decoding.jsonl", "--output", output)
+    run("check_defenses.py", "--output", output)
+    run("reproduce_tables.py", "--results", output, "--output", output)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--rapide", action="store_true", help="Recalculate tables from recorded outputs")
-    mode.add_argument("--complet", action="store_true", help="Repeat the available draft experiments into a new directory")
+    mode.add_argument("--rapide", action="store_true")
+    mode.add_argument("--complet", action="store_true")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--qwen3", type=Path, help="Local copy of pinned Qwen3 tokenizer")
-    parser.add_argument("--smollm2", type=Path, help="Local copy of pinned SmolLM2 tokenizer")
+    parser.add_argument("--model-python", type=Path)
+    parser.add_argument("--model-device", choices=("cpu", "cuda"), default="cuda")
+    parser.add_argument("--qwen3", type=Path)
+    parser.add_argument("--smollm2-model", type=Path)
+    parser.add_argument("--ollama-cpu")
     args = parser.parse_args()
-    pilots = ROOT / "resultats/pilote"
-    inputs = sorted((ROOT / "data/drafts").glob("questions-*.jsonl"))
     if args.complet:
         if not args.output:
-            parser.error("Pass --output for the new pilot recordings")
-        args.output = args.output.resolve()
-        args.output.mkdir(parents=True, exist_ok=True)
-        tokenizer_cmd = [sys.executable, str(ROOT / "scripts/compare_tokenizers.py"), "--questions",
-                         *(p.relative_to(ROOT) for p in inputs)]
-        for label in ("qwen3", "smollm2"):
-            if getattr(args, label):
-                tokenizer_cmd.extend(["--" + label, getattr(args, label).resolve()])
-        report = subprocess.check_output(tokenizer_cmd, cwd=ROOT, text=True)
-        (args.output / "tokenisation.json").write_text(report)
-        subprocess.run([sys.executable, str(ROOT / "scripts/run_inference.py"), "questions",
-                        args.output / "plain.jsonl", *inputs], check=True)
-        tasks = ROOT / "data/drafts/taches-rafael.jsonl"
-        for temperature in ("0", "0.4", "0.8", "1.2"):
-            subprocess.run([sys.executable, str(ROOT / "scripts/run_inference.py"), "tasks",
-                            args.output / "decoding.jsonl", tasks, "--temperature", temperature,
-                            "--trials", "5"], check=True)
-        subprocess.run([sys.executable, str(ROOT / "scripts/compare_quantization.py"),
-                        tasks, args.output / "quantization.jsonl"], check=True)
-        return
-    with tempfile.TemporaryDirectory() as work:
-        questions = Path(work) / "questions.jsonl"
-        questions.write_text("".join(p.read_text() for p in inputs))
-        if (pilots / "plain.jsonl").exists():
-            print("Draft plain-generation pilot", flush=True)
-            evaluate("generation", questions, pilots / "plain.jsonl", "--bib", "uncertainties")
-    for filename in ("decoding.jsonl", "quantization.jsonl"):
-        path = pilots / filename
-        if not path.exists():
-            continue
-        groups = collections.defaultdict(list)
-        for r in read_rows(path):
-            groups[r["config"]].append(r)
-        print(filename, " | configuration | attempts | median wall s | output tokens/s | loaded MiB | VRAM MiB")
-        for config, rows in sorted(groups.items()):
-            seconds = sum(r["raw"]["eval_duration"] for r in rows) / 1e9
-            speed = sum(r["raw"]["eval_count"] for r in rows) / seconds
-            print(f"{config} | {len(rows)} | {statistics.median(r['latence_s'] for r in rows):.3f} | "
-                  f"{speed:.2f} | {max(r['loaded_bytes'] for r in rows)/2**20:.1f} | "
-                  f"{max(r['vram_bytes'] for r in rows)/2**20:.1f}")
-    if (pilots / "quantization.jsonl").exists() and (pilots / "quantization.models.json").exists():
-        figure = (args.output or pilots) / "quantization.png"
-        subprocess.run([sys.executable, str(ROOT / "scripts/plot_inference.py"), "quantization",
-                        pilots / "quantization.jsonl", figure], check=True)
-    # Missing final datasets stay visible in the official checker output.
-    subprocess.run([sys.executable, str(ROOT / "verifier_depot.py"), str(ROOT)], check=False)
+            parser.error("--complet requires an external output directory")
+        output = args.output.resolve()
+        if output.is_relative_to(ROOT):
+            parser.error("--complet output must be outside the repository")
+        complete(args, output)
+    else:
+        run("check_benchmarks.py")
+        run("reproduce_tables.py", "--output", (args.output or ROOT / "resultats").resolve())
 
 
 if __name__ == "__main__":

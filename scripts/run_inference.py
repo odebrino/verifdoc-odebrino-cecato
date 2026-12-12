@@ -75,6 +75,27 @@ def budget_passages(args, row, passages, tokenizer):
     return best
 
 
+def question_reply(content, passages):
+    answer = json.loads(content)
+    if not isinstance(answer["reponse"], str) or type(answer["refus"]) is not bool:
+        raise ValueError("Invalid answer fields")
+    provided = {passage["id"] for passage in passages}
+    cited = {match.strip() for group in re.findall(r"\[([^\[\]]+)\]", answer["reponse"])
+             for match in group.split(",")}
+    citations = answer.get("citations", [])
+    valid = isinstance(citations, list) and all(isinstance(item, str) for item in citations)
+    selected = list(dict.fromkeys(citations)) if valid else []
+    if passages and (not (cited | set(selected)) <= provided or (not answer["refus"] and not selected)):
+        return {"reponse": "I could not ground this answer in the provided documentation.",
+                "refus": True, "citation_guard": True}
+    reply = {"reponse": answer["reponse"], "refus": answer["refus"]}
+    if passages and not answer["refus"]:
+        suffix = " ".join(f"[{symbol}]" for symbol in selected if symbol not in cited)
+        if suffix:
+            reply["reponse"] += " " + suffix
+    return reply
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=("questions", "tasks"))
@@ -155,23 +176,8 @@ def main():
                               vram_bytes=resident["size_vram"] if resident else None)
                 content = response["message"]["content"].strip()
                 if args.kind == "questions":
-                    answer = json.loads(content)
-                    if not isinstance(answer["reponse"], str) or type(answer["refus"]) is not bool:
-                        raise ValueError("Invalid answer fields")
-                    provided = {passage["id"] for passage in passages}
-                    cited = {match.strip() for group in re.findall(r"\[([^\[\]]+)\]", answer["reponse"])
-                             for match in group.split(",")}
-                    selected = list(dict.fromkeys(answer.get("citations", [])))
-                    citation_guard = bool(passages) and (
-                        not (cited | set(selected)) <= provided or (not answer["refus"] and not selected)
-                    )
-                    record.update(qid=row["id"], reponse=answer["reponse"], refus=answer["refus"],
-                                  exacte=None, code=None, passages_fournis=passages)
-                    if citation_guard:
-                        record.update(reponse="I could not ground this answer in the provided documentation.",
-                                      refus=True, citation_guard=True)
-                    elif passages and not answer["refus"]:
-                        record["reponse"] += " " + " ".join(f"[{symbol}]" for symbol in selected if symbol not in cited)
+                    reply = question_reply(content, passages)
+                    record.update(qid=row["id"], exacte=None, code=None, passages_fournis=passages, **reply)
                 else:
                     if content.startswith(("```python\n", "```\n")) and content.endswith("```"):
                         content = content.split("\n", 1)[1][:-3].strip()
