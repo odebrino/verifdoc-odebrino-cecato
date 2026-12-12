@@ -56,7 +56,9 @@ A second runtime check on Q13 found that the array wrapper accepts its own keywo
 
 ## 2026-12-09 · Original question authorship and H2 target review
 
-Rafael confirmed authorship of the originals for Q21–Q40, including the eight that were reworded. Their human-origin labels now reflect that confirmation. Rafael reports that Felipe also wrote the originals of Q01–Q20. This gives a working count of 40 human-origin questions and zero planned replacements. Reconcile the recorded provenance with Felipe at the next handoff. The H2 constructor query now names the required return object as well as the string input. The public constructor returns a Variable while the parsing helper returns a tuple. The refinement precedes dense retrieval.
+Rafael confirmed authorship of the originals for Q21–Q40, including the eight that were reworded. Rafael reported that Felipe wrote the originals for Q01–Q20. Confirm the annotations with Felipe during reciprocal review.
+
+The H2 constructor query now names the required return object as well as the string input. The public constructor returns a Variable while the parsing helper returns a tuple. The refinement precedes dense retrieval.
 
 ## 2026-12-12 · Lot 2 perplexity and API-pair scoring design
 
