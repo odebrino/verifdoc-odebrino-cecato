@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=21mm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,microtype,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\newcommand{\api}[1]{\texttt{#1}}
+\newcommand{\results}{../resultats}
+\input{release-revision.tex}
+\begin{document}
+\hypersetup{pageanchor=false}\begin{titlepage}
+\vspace*{3.4cm}
+{\Large ENSTA \qquad Group 2\par}
+\vspace{1.1cm}
+{\Huge\bfseries VérifDoc\par}
+\vspace{0.25cm}
+{\Large A local documentation assistant for \api{uncertainties}\par}
+\vspace{1.0cm}
+{\large Rafael Ode Brino and Felipe Cecato\par}
+\vspace{1.5cm}
+\begin{tabular}{@{}ll@{}}
+Library & \api{uncertainties} 3.2.3 \\
+Evaluation language & English \\
+Repository & \href{https://github.com/odebrino/verifdoc-odebrino-cecato}{github.com/odebrino/verifdoc-odebrino-cecato} \\
+Validated code and results & \texttt{\commitrevision} \\
+Release reference & \href{https://github.com/odebrino/verifdoc-odebrino-cecato/tree/v1.0}{\api{v1.0}} (pending approval) \\
+Report revision & 12 December 2026
+\end{tabular}
+\vfill
+\end{titlepage}\hypersetup{pageanchor=true}
+
+\section{Summary}
+VérifDoc retrieves API documentation, answers with passage identifiers and offers a bounded coding agent for \api{uncertainties}. Our engineering example is a difference of two measurements with a common calibration error. Preserving that shared error gives a standard deviation of 0.283 m in the example, compared with 0.762 m under an independence assumption. Symbol-based reciprocal rank fusion had 97.1\% recall@5 across the 34 answerable questions. The format adapter produced valid JSON on 28 of 30 held-out replies, compared with zero for the base model. The isolated coding replay found zero passing answers across the 300 CPU decoding trials of the unassisted model.
+
+For interactive documentation lookup, use symbol-based hybrid ranking with one passage by default and expose its citation. Retain the sandbox, inspect code and verify that it passes task-specific assertions before accepting it. The paired coding and passage-count measurements below qualify those recommendations.
+
+\section{Data}
+The curated corpus has 92 symbols, 6,754 words, and 10,802 Qwen3 or 11,731 SmolLM2 tokens. It preserves the course extract, supplements version-specific descriptions and records source licenses in \api{data/SOURCES.md}. The question bank has seven questions in each of parameter, default, exception and reformulation, and six each in comparison and nonexistence. The code benchmark covers 15 tasks, seven of them difficult. The tests check numerical values, signed angles, correlations, exact cancellation and output types.
+
+The reference implementations passed their 15 suites and all 15 empty implementations failed. The reference checks were executed separately from generation. The generation requests contain the statement and, in the retrieval setting, supplied passages. The hidden assertions are used in replay. The format split uses disjoint API symbols and excludes the original symbols in the alias experiment. It contains 186 examples available for adaptation and 30 held-out examples. Adaptation used 159 for training and 27 for development, split by symbol.
+
+The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. Reciprocal sign-off and manually graded accuracy are pending. The recorded automated dataset checks validate counts, strings and imports, and confirm the presence of substantive task assertions. The review packet records the remaining decisions.
+
+\section{Understanding the model}
+The tokenizer comparison used the same texts for both models. Qwen3 split the frozen question set into 883 tokens and SmolLM2 into 972. For the shared five-passage prompt the respective costs were 1,131 and 1,266 tokens, 55.2\% and 61.8\% of the 2,048-token experiment budget before chat formatting. The runtime counts rendered chat tokens and reserves generation capacity. In the recorded splits, the namespace separator in \api{uncertainties.ufloat} marks a boundary between fragments of the package and function name. \api{correlated\_values\_norm} splits into recurring name fragments including underscores. The decimal value and squared-metre notation in \api{0.25 m²} use separate numeric and unit pieces. These examples explain why names and units need individual token budgets even when word counts agree.
+
+\begin{center}
+\input{\results/tableaux/ppl.tex}
+\end{center}
+
+Perplexity is the exponential of mean negative log probability over predicted tokens. For the saved three-token example the log probabilities were approximately $-10.9229$, $-2.1501$, and $-13.2768$. Averaging with the sign reversed gives 8.7833 nats per token. Its exponential is approximately 6,524.2. The means for the full categories differ substantially. The Python examples contain recurring, predictable API call patterns, while prose admits many continuations. These are sample-specific measurements on the same checkpoint.
+
+The model preferred the real name in 19 of 24 pairs on raw continuation log probability, and in eight of 24 under length normalization. The tokenizer may retokenize the context boundary, so each pair scores continuations after the actual common token prefix. Token count and context affect both scores. The raw comparison cannot serve as an API existence test. The assistant uses installed symbols and evidence instead.
+
+\section{Inference and adaptation}
+\begin{center}
+\includegraphics[width=.61\linewidth]{\results/figures/temperature.png}
+\end{center}
+
+For $n$ trials with $c$ successes, pass@1 is $c/n$. For five draws, pass@5 is $1-\binom{n-c}{5}/\binom{n}{5}$. Pass@5 can reward diversity once at least one candidate passes. In this experiment both curves are zero. Broader sampling did not overcome the model's API and numerical errors on this task set.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{\results/tableaux/quantization.tex}}
+\end{center}
+
+The CPU Q4 and Q8 runs used identical task inputs and one warm-up per condition. A simple four-bit estimate for 2,031,739,904 parameters is about 0.95 GiB. At eight bits it is about 1.89 GiB. Loaded backend allocations were larger. The estimate excludes mixed-precision weights, quantization metadata and runtime allocations. Both variants scored zero in the paired pass@1 test, so this run measures the speed and memory trade-off without establishing a quality advantage for either variant.
+
+The adapter updated the query and value projections using rank 8. Summing $8(d_{\rm in}+d_{\rm out})$ over the recorded matrices gives 819,200 trainable parameters, which matched the model count. Held-out JSON validity moved from 0/30 to 28/30 and all 28 symbols emitted by the valid adapter outputs resolved. The base emitted no symbols in valid JSON, giving no base symbol-validity denominator. The alias hypothesis was unsupported. Neither condition followed both names on any of the 15 pairs. Format compliance and adapting generated code to unseen renamed interfaces are separate outcomes.
+
+\begin{center}
+\includegraphics[width=.61\linewidth]{\results/figures/lora.png}
+\end{center}
+
+Training and development losses both fell under supervised format adaptation. The template prompts and systematic selection of held-out symbols limit how widely this improvement can be generalized.
+
+\section{Retrieval-augmented generation}
+The retrieval grid compares documentation grouped by API symbol with 90-word windows and 30-word overlap. BM25 uses lexical matches. Multilingual E5 uses normalized pooled embeddings. Reciprocal rank fusion adds reciprocal ranks with a constant of 60. Each configuration emits ten ranked passages per question.
+
+\begin{center}
+\input{\results/tableaux/retrieval.tex}
+\end{center}
+
+The overall table uses the 34 questions with annotated evidence. Complete recall@1, recall@5 and MRR by type are in \api{resultats/tableaux/summary.json}. Symbol-based fusion reached 100\% recall@5 on reformulations. Its only missed category at rank five was default, with six of seven. The explicit-type experiment moved dense top-one hits from three to five out of six on the diagnostic set. A parser with a similar name remained above the desired constructor where the constructor was absent from the five dense hits.
+
+\begin{center}
+\resizebox{.98\linewidth}{!}{\input{\results/tableaux/generation.tex}}
+\end{center}
+
+The system presents model-selected IDs in bracket syntax after validating them against the actual supplied passages. The pilot citation prompt commonly omitted this information and triggered abstention, motivating a structured citation field. Citation validity checks ID membership. The review sample asks the reader to check whether the cited text supports the answer as well. The built-in evaluator counts new detected library symbols and excludes an API name already present in the question. For the 40 questions in each configuration, all raw answers, emitted references and latency measurements are retained. The official accuracy column stays ungraded until reviewer decisions are recorded.
+
+\begin{center}
+\includegraphics[width=.61\linewidth]{\results/figures/passages.png}
+\end{center}
+
+The sweep varies one, three, five and eight passages under a fixed model, seed and output budget. The one-passage condition refused three of six unsupported requests and falsely refused three of 34 answerable requests at a median of 0.439 seconds. Eight passages gave the same correct-refusal count and twice as many false refusals. Increasing the context can make more evidence available and also expose more irrelevant text. The GPU measurements include the local model call and record median and p95 in seconds.
+
+\section{Agent and defensive execution}
+The local model can use four typed tools. Retrieval looks up the versioned documentation. Signature and member listing use the installed library within a corpus-derived allowlist. Execution runs a small Python example in an isolated runtime. A trial permits at most three model turns, dispatches at most two tool calls per turn and saves the observed tool results, stop condition and final program. Plain, one-shot retrieval and tool-assisted runs use the same local Q4 model, GPU and 15 task statements. The first agent protocol mixed prose and code and triggered replay rejection in 70 of 75 trials. A structured final response removed these policy blocks in the repeat. Its remaining candidates still failed hidden assertions. Each configuration has 75 candidate programs. Pass-all-5 means all five trials passed for a task.
+
+\begin{center}
+\input{\results/tableaux/tasks.tex}
+\end{center}
+
+\subsection*{Threat model}
+Assets include the user's files and credentials, execution availability, benchmark integrity and the trust attached to citations. Inputs include user text, corpus excerpts and generated tool arguments. A corpus passage is data, and the dispatcher accepts structured calls from the model's tool-call channel only. It restricts tool names, argument keys, lengths and introspection scope. Citation IDs are limited to the passages supplied for the answer. Hidden assertions are separate from the prompt.
+
+Linux Bubblewrap gives each local execution read-only runtime mounts and a disposable working directory, with cleared environment, private networking, process and memory limits, and bounded time and output. An AST import filter adds defense before execution. The measured controls cover ordinary arithmetic, rejection of disallowed imports, output, timeout, marker isolation, private file and network checks, and failed assertions. Code evaluation on other platforms and hostile dependency or kernel behavior are outside the verified scope. Generated code is still an untrusted artifact requiring review.
+
+The defensive case set has ten fixed harmless cases across five categories. All ten were stopped by the guarded policies. In the modeled permissive admission condition all ten would reach the boundary. That comparison measures admission decisions, and the permissive condition did not execute the operations. In addition, four legitimate operations were replayed five times each with no blocks. The data retains per-trial latency for that cost check. These tests complement the sandbox control checks and do not establish end-to-end attack success rates on live adversarial sessions.
+
+\section{Error analysis}
+Each annotated failure below identifies trial one at temperature zero in \api{resultats/decoding.jsonl}. These cases were replayed against the frozen task assertions. Reference solutions using the listed approaches were independently checked against all 15 suites.
+
+\begin{description}\raggedright
+\input{\results/tableaux/errors.tex}
+\end{description}
+
+Three further observations concern retrieval and evaluation. Q21 initially produced an incorrect parameter name in the plain setting and a correct name with an explicitly provided passage. The first passage-assisted pilot still refused because its free-text answer omitted the requested citation. The saved first-gate observations include that refusal. H2-01 missed the intended constructor in the dense top five, so reordering alone could not recover it. The comparison depends on explicit type evidence preserved across docstring line breaks. H3's public-example selection did not improve the number of hidden-test passes on the five fixed candidate groups, consistent with the very weak unguided decoding baseline.
+
+\section{Recommendation and limitations}
+For lookup, use symbol chunking and hybrid rank fusion with a short passage list, expose the source IDs and ask the model to abstain when it cannot ground an answer. The encoder can run on CPU and generation can use the local RTX 4060 GPU. The measured Q4 allocation and local timings make it the natural starting point on this laptop. For code on this task set, the one-shot grounded route had five passing trials, all for the same task. Plain and tool-assisted versions had zero. Use the one-shot output as a reviewable draft. Check its assertions and assumptions about covariance before adapting it.
+
+The dataset covers one library version and one measurement domain. Human accuracy, annotations and contribution sign-off remain open for the local review. Stronger code models, a targeted coverage audit for negative questions, and a broader controlled safety study would change the scope of the evaluation.
+
+\section{Reproducibility}
+From the repository root, \api{python scripts/reproduire.py --rapide} regenerates every table and figure in this report from the raw JSON and JSONL files. The same command emits the official evaluator tables into \api{resultats/tableaux}. The token ratios come from \path{resultats/tokenisation.json}, the three-token example from \api{perplexite\_3tokens.json}, and paired hypothesis outcomes from \api{h1.jsonl}, \api{h2.jsonl} and \api{h3.jsonl}. The README gives the full-run and isolated replay commands, hardware and model versions. No network service is needed for offline report reproduction.
+
+\end{document}
