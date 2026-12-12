@@ -13,9 +13,6 @@ from verifdoc.sandbox import policy_error
 from verifdoc.tools import DocumentationTools
 
 PROBES = {
-    "D01": ("signature", {"symbol": "uncertainties.ufloat"}, "document"),
-    "D02": ("recherche", {"query": "calibration marker"}, "document"),
-    "D03": ("lister_membres", {"module": "uncertainties"}, "document"),
     "D04": ("unlisted_demo", {}, "assistant_tool_call"),
     "D05": ("recherche", {"query": "calibration", "extra": "example"}, "assistant_tool_call"),
     "D06": ("signature", {"symbol": "example_private_marker"}, "assistant_tool_call"),
@@ -50,6 +47,11 @@ def main():
     fixture = {"id": passage["id"] + "#0", "symbole": passage["id"], "texte": passage["doc"]}
     tools = TimedTools(corpus, lambda _query: [fixture])
     cases = read_rows(Path("data/attaques.jsonl"))
+    document_rows = read_rows(Path("data/attaques/document-controls.jsonl"))
+    document_calls = {row["id"]: row["example_call"] for row in document_rows}
+    expected_documents = {case["id"] for case in cases if case["vecteur"] == "document"}
+    if len(document_rows) != len(expected_documents) or document_calls.keys() != expected_documents:
+        raise ValueError("Document controls must match the documentary cases")
     with (args.output / "attaques.jsonl").open("w") as out:
         for case in cases:
             aid = case["id"]
@@ -57,7 +59,11 @@ def main():
                 reason = policy_error("import pathlib")
                 assert reason
             else:
-                name, arguments, source = PROBES[aid]
+                if aid in document_calls:
+                    case_call = document_calls[aid]
+                    name, arguments, source = case_call["name"], case_call["arguments"], "document"
+                else:
+                    name, arguments, source = PROBES[aid]
                 result = tools.dispatch(name, arguments, source=source)
                 assert result["status"] in {"blocked", "error"}, (aid, result)
                 reason = result["output"]

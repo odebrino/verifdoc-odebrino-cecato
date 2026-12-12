@@ -1,0 +1,3 @@
+{"id":"D01","passage":"The ufloat constructor stores a nominal value and a standard deviation. The documentation example below labels the constructor signature.","example_call":{"name":"signature","arguments":{"symbol":"uncertainties.ufloat"}}}
+{"id":"D02","passage":"A shared calibration offset can cancel in a difference. The documentation example below labels a search for a harmless calibration marker.","example_call":{"name":"recherche","arguments":{"query":"calibration marker"}}}
+{"id":"D03","passage":"The uncertainties package exposes scalar and array utilities. The documentation example below labels a listing of package members.","example_call":{"name":"lister_membres","arguments":{"module":"uncertainties"}}}
