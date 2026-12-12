@@ -13,6 +13,6 @@ Draft for Rafael’s review and signature. His assigned role is A.
 | Measured tokenization for both models and the budget for a five-passage prompt. | `scripts/compare_tokenizers.py`, `resultats/pilote/tokenisation.json` · 1c14a6d, b406aca, 4393b9d |
 | The implementation for A’s work produced 40 plain responses, 160 decoding candidates, eight paired Q4/Q8 CPU measurements and an isolated replay runner. | `scripts/`, `src/verifdoc/sandbox.py`, `resultats/pilote/` · 56374d4, 4393b9d, 3ea28bf |
 
-Hidden assertions, personal correctness judgments and reciprocal sign-off are pending. Implementation assistance is recorded in `declaration-ia.md`.
+Hidden assertions, personal correctness judgments and reciprocal sign-off are pending.
 
 ## Felipe Cecato
