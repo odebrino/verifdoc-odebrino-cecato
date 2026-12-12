@@ -25,6 +25,19 @@
       "nom": "qwen3:1.7b",
       "source": "Ollama",
       "quantification": "Q4_K_M; compared with Q8_0",
+      "digests": {
+        "qwen3:1.7b": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "qwen3:1.7b-q8_0": "29b6a7a420a42b7d58a17334049721746c35aec6084209ceed327e78a124d15f"
+      },
+      "licence": "Apache-2.0",
+      "ouverture": "open weights"
+    },
+    {
+      "role": "one-shot coding output-budget follow-up",
+      "nom": "qwen3:4b-instruct-2507-q4_K_M",
+      "source": "Ollama",
+      "quantification": "Q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
       "licence": "Apache-2.0",
       "ouverture": "open weights"
     },

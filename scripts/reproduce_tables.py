@@ -120,6 +120,65 @@ def chart(x, series, labels, xlabel, ylabel, title, path):
     plt.close(figure)
 
 
+def format_budget_table(data, results, table_path):
+    targets = {row["id"]: json.loads(row["messages"][-1]["content"])
+               for row in read_rows(data / "lora/test.jsonl")}
+    comparisons = (("Baseline CUDA", 100, results / "format.jsonl"),
+                   ("CPU", 128, results / "format-budget/cpu.jsonl"),
+                   ("CUDA", 128, results / "format-budget/cuda.jsonl"))
+    metrics = []
+    for label, budget, source in comparisons:
+        counts = {}
+        for condition, rows in group(read_rows(source), "config").items():
+            if len(rows) != len(targets) or {row["id"] for row in rows} != targets.keys():
+                raise ValueError(f"{label} {condition}: expected exactly one output per held-out item")
+            valid = exact = 0
+            for row in rows:
+                if row.get("budget", budget) != budget:
+                    raise ValueError(f"{label} {row['id']}: wrong generation budget")
+                try:
+                    reply = json.loads(row["sortie"])
+                except json.JSONDecodeError:
+                    continue
+                if (isinstance(reply, dict) and isinstance(reply.get("reponse"), str)
+                        and isinstance(reply.get("code"), str) and isinstance(reply.get("symboles"), list)
+                        and all(isinstance(symbol, str) for symbol in reply["symboles"])):
+                    valid += 1
+                    exact += reply == targets[row["id"]]
+            counts[condition] = valid, exact
+        n = len(targets)
+        metrics.append([label, budget, f"{counts['base'][0]}/{n}", f"{counts['lora'][0]}/{n}",
+                        f"{counts['lora'][1]}/{n}"])
+    table(table_path, ["Run", "New tokens", "Base JSON", "LoRA JSON", "Exact LoRA target"], metrics)
+
+
+def coding_budget_table(data, results, table_path):
+    task_ids = {row["id"] for row in read_rows(data / "taches.jsonl")}
+    expected = {(tid, trial) for tid in task_ids for trial in range(1, 6)}
+    baselines = {}
+    metrics = []
+    for budget in (256, 320):
+        rows = read_rows(results / f"coding-budget/one-shot-{budget}.jsonl")
+        if len(rows) != len(expected) or {(r["tid"], r["essai"]) for r in rows} != expected:
+            raise ValueError(f"{budget} tokens: incomplete coding trial matrix")
+        for row in rows:
+            request = row["request"]
+            options = request["options"]
+            if options["num_predict"] != budget:
+                raise ValueError(f"{row['tid']}: wrong coding output cap")
+            key = row["tid"], row["essai"]
+            comparison = row["digest"], dict(request, options=dict(options, num_predict=256))
+            if budget == 256:
+                baselines[key] = comparison
+            elif baselines[key] != comparison:
+                raise ValueError(f"{row['tid']}: coding input or model changed")
+        passes = [row for row in rows if row["reussi"]]
+        truncated = sum(row["raw"]["done_reason"] == "length" for row in rows)
+        metrics.append([budget, f"{len(passes)}/{len(rows)}", f"{truncated}/{len(rows)}",
+                        f"{len({row['tid'] for row in passes})}/{len(task_ids)}"])
+    table(table_path, ["New tokens", "Passing trials", "Length stops", "Tasks with a pass"], metrics)
+
+
 def report(data, results, output):
     tables, figures = output / "tableaux", output / "figures"
     for path in (tables, figures):
@@ -188,6 +247,10 @@ def report(data, results, output):
     chart([r["epoch"] for r in history],
           ([r["train_loss"] for r in history], [r["validation_loss"] for r in history]),
           ("Train", "Validation"), "Epoch", "Mean batch loss (nats/token)", "LoRA format training", figures / "lora.png")
+    if (results / "format-budget").is_dir():
+        format_budget_table(data, results, tables / "format-budget.tex")
+    if (results / "coding-budget").is_dir():
+        coding_budget_table(data, results, tables / "coding-budget.tex")
     chart([int(k) for k, _ in cuts],
           ([r["refusal"] for _, r in cuts], [r["false_refusal"] for _, r in cuts]),
           ("Correct refusal", "False refusal"), "Provided passages", "Fraction of relevant questions",

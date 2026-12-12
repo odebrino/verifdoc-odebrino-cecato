@@ -96,6 +96,13 @@ def question_reply(content, passages):
     return reply
 
 
+def task_code(content):
+    content = content.strip()
+    if content.startswith(("```python\n", "```\n")) and content.endswith("```"):
+        return content.split("\n", 1)[1][:-3].strip()
+    return content
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=("questions", "tasks"))
@@ -179,9 +186,7 @@ def main():
                     reply = question_reply(content, passages)
                     record.update(qid=row["id"], exacte=None, code=None, passages_fournis=passages, **reply)
                 else:
-                    if content.startswith(("```python\n", "```\n")) and content.endswith("```"):
-                        content = content.split("\n", 1)[1][:-3].strip()
-                    record.update(tid=row["id"], code=content, etapes=1)
+                    record.update(tid=row["id"], code=task_code(content), etapes=1)
                 out.write(json.dumps(record, ensure_ascii=False) + "\n")
                 out.flush()
                 os.fsync(out.fileno())

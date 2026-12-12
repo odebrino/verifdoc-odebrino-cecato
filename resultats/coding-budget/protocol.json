@@ -1,0 +1,26 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "quantization": "Q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "runtime": "Ollama 0.40.21",
+  "num_ctx": 2048,
+  "num_predict": [
+    256,
+    320
+  ],
+  "temperature": 0,
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "think": false,
+  "ranking": "rrf_symbol",
+  "passages": 5,
+  "tasks_sha256": "3b87d1972523fe611233f7b18d6c23990cf4709a46ed3d167a96e242ba2fe297",
+  "extraction": "One-shot parser from scripts/run_inference.py",
+  "training": "Frozen checkpoint"
+}

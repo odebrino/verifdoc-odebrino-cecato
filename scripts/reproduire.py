@@ -83,6 +83,8 @@ def main():
         output = args.output.resolve()
         if output.is_relative_to(ROOT):
             parser.error("--complet output must be outside the repository")
+        if output.exists() and (not output.is_dir() or any(output.iterdir())):
+            parser.error("--complet requires a new or empty output directory")
         complete(args, output)
     else:
         run("check_benchmarks.py")

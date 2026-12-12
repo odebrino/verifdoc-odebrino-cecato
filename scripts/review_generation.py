@@ -18,7 +18,7 @@ def export(path, generation, questions):
     for kind, ids in sorted(by_type.items()):
         sample.update(randomizer.sample(sorted(ids), 2 if kind == "comparaison" else 3))
     lookup = {row["id"]: row for row in questions}
-    with path.open("w", newline="") as out:
+    with path.open("x", newline="") as out:
         fields = ["config", "qid", "question", "expected", "answer", "provided_passage_ids", "exacte", "reviewer", "note", "provided_passages"]
         writer = csv.DictWriter(out, fields)
         writer.writeheader()
@@ -57,21 +57,26 @@ def apply(path, generation, questions, output):
                 raise ValueError(f"{key}: supplied passages differ from the review sheet")
             row["exacte"] = choice == "true"
             updates.add(key)
-    output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in generation))
+    with output.open("x") as target:
+        for row in generation:
+            target.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("review", type=Path)
     parser.add_argument("--results", type=Path, default=Path("resultats/generation.jsonl"))
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, help="Import reviewed decisions into a new result file")
     args = parser.parse_args()
     generation = read_rows(args.results)
     questions = read_rows(Path("data/questions.jsonl"))
-    if args.output:
-        apply(args.review, generation, questions, args.output)
-    else:
-        export(args.review, generation, questions)
+    try:
+        if args.output:
+            apply(args.review, generation, questions, args.output)
+        else:
+            export(args.review, generation, questions)
+    except FileExistsError as error:
+        parser.error(f"Choose a new destination. The file already exists: {error.filename}")
 
 
 if __name__ == "__main__":

@@ -36,24 +36,26 @@ def batch(items, pad, device):
 
 
 @torch.inference_mode()
-def generate(model, tokenizer, messages, device):
+def generate(model, tokenizer, messages, device, *, max_new_tokens):
     tensor = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
                                            return_dict=True, return_tensors="pt").to(device)
-    output = model.generate(**tensor, max_new_tokens=100, do_sample=False, pad_token_id=tokenizer.pad_token_id)
-    return tokenizer.decode(output[0, tensor.input_ids.shape[1]:], skip_special_tokens=True)
+    output = model.generate(**tensor, max_new_tokens=max_new_tokens, do_sample=False,
+                            pad_token_id=tokenizer.pad_token_id)
+    tokens = output[0, tensor.input_ids.shape[1]:]
+    return tokenizer.decode(tokens, skip_special_tokens=True), len(tokens)
 
 
 def evaluate(model, tokenizer, rows, aliases, output, config, device):
     with (output / "format.jsonl").open("a") as out:
         for row in rows:
-            text = generate(model, tokenizer, row["messages"][:-1], device)
+            text, _ = generate(model, tokenizer, row["messages"][:-1], device, max_new_tokens=100)
             out.write(json.dumps({"id": row["id"], "config": config, "sortie": text}, ensure_ascii=False) + "\n")
     with (output / "h1.jsonl").open("a") as out:
         for row in aliases:
             for condition in ("original", "alias"):
                 messages = [{"role": "system", "content": row["system"]},
                             {"role": "user", "content": f"{row[f'{condition}_passage']}\n\nTask: {row['task']}"}]
-                response = generate(model, tokenizer, messages, device)
+                response, _ = generate(model, tokenizer, messages, device, max_new_tokens=100)
                 identified = row[f"{condition}_symbol"]
                 try:
                     code = json.loads(response)["code"]

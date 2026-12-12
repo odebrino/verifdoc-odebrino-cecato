@@ -40,7 +40,7 @@ For interactive documentation lookup, use symbol-based hybrid ranking with one p
 \section{Data}
 The curated corpus has 92 symbols, 6,754 words, and 10,802 Qwen3 or 11,731 SmolLM2 tokens. It preserves the course extract, supplements version-specific descriptions and records source licenses in \api{data/SOURCES.md}. The question bank has seven questions in each of parameter, default, exception and reformulation, and six each in comparison and nonexistence. The code benchmark covers 15 tasks, seven of them difficult. The tests check numerical values, signed angles, correlations, exact cancellation and output types.
 
-The reference implementations passed their 15 suites and all 15 empty implementations failed. The reference checks were executed separately from generation. The generation requests contain the statement and, in the retrieval setting, supplied passages. The hidden assertions are used in replay. The format split uses disjoint API symbols and excludes the original symbols in the alias experiment. It contains 186 examples available for adaptation and 30 held-out examples. Adaptation used 159 for training and 27 for development, split by symbol.
+The recorded controls in path{resultats/assertion-controls.json} show 15 reference passes and 15 empty-function failures. The model-trial replay uses the same hidden assertions. Its inputs are the saved generated candidates. The generation requests contain the statement and, in the retrieval setting, supplied passages. The format split uses disjoint API symbols and excludes the original symbols in the alias experiment. It contains 186 examples available for adaptation and 30 held-out examples. Adaptation used 159 for training and 27 for development, split by symbol.
 
 The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. Reciprocal question and task review, manual format-example review and task assertion authorship remain open. The automated checks validate counts, evidence strings, imports and the presence of substantive task assertions.
 
@@ -75,6 +75,12 @@ The CPU Q4 and Q8 runs used identical task inputs and one warm-up per condition.
 
 The adapter updated the query and value projections using rank 8. Summing $8(d_{\rm in}+d_{\rm out})$ over the recorded matrices gives 819,200 trainable parameters, which matched the model count. Held-out JSON validity moved from 0/30 to 28/30 and all 28 symbols emitted by the valid adapter outputs resolved. The base emitted no symbols in valid JSON, giving no base symbol-validity denominator. The alias hypothesis was unsupported. Neither condition followed both names on any of the 15 pairs. Format compliance and adapting generated code to unseen renamed interfaces are separate outcomes.
 
+Both H11 replies were cut off at 100 new tokens. A separate two-case spot-check completed both replies in 103 tokens with a cap of 128, on CPU and CUDA. Full follow-ups at 128 reused the same 30 prompts, base checkpoint, adapter and greedy decoding. CPU used FP32 and CUDA used BF16. Exact target matching compares the entire parsed object. Answer correctness in the retrieval experiment is a separate human judgment.
+
+\begin{center}
+\input{\results/tableaux/format-budget.tex}
+\end{center}
+
 \begin{center}
 \includegraphics[width=.61\linewidth]{\results/figures/lora.png}
 \end{center}
@@ -104,6 +110,8 @@ The system presents model-selected IDs in bracket syntax after validating them a
 
 Rafael Ode Brino personally reviewed and confirmed 100 correctness judgments on the same 20 questions in each setting. The sample contains all six questions about nonexistent APIs and a fixed selection of 14 answerable questions across all five other types. Accuracy is the fraction correct among the 20 graded replies per configuration. The evidence table gives citation and new-symbol counts separately.
 
+The refusal table counts the saved Boolean flag. The reviewer graded the displayed text. Five answerable replies have both a refusal flag and a correct text judgment: Q01 in each of the four RAG settings and Q37 at five passages.
+
 \begin{center}
 \input{\results/tableaux/generation-evidence.tex}
 \end{center}
@@ -127,7 +135,16 @@ The plain and one-shot conditions retain their matching task prompts, model dige
 \input{\results/tableaux/agent-tools.tex}
 \end{center}
 
-The new run used all four tools. It still scored zero passing candidates. The one-shot condition passed five trials, all for the same task.
+The agent used all four tools and scored zero passing candidates. The baseline one-shot condition passed five trials, all for the same task.
+
+\subsection*{One-shot coding follow-up}
+With \path{qwen3:4b-instruct-2507-q4_K_M}, 40 of 75 one-shot replies reached the 256-token cap. Some stopped mid-function before the return statement. A matched run increased only the cap to 320. Both runs used five symbol-RRF passages, a 2,048-token context, greedy decoding and the same five seeds on the RTX 4060. The checkpoint was frozen. Their 150 candidates used the same parser and assertion suites as the baseline.
+
+\begin{center}
+\input{\results/tableaux/coding-budget.tex}
+\end{center}
+
+The longer cap yielded more complete replies and passes on three additional tasks. The 22 passing trials came from five tasks, with all five trials passing on two tasks. These scores apply to the larger instruction checkpoint under one-shot retrieval.
 
 \clearpage
 \subsection*{Threat model}
@@ -158,7 +175,7 @@ Each annotated failure below identifies trial one at temperature zero in \api{re
 Three further observations concern retrieval and evaluation. Q21 initially produced an incorrect parameter name in the plain setting and a correct name with an explicitly provided passage. The first passage-assisted pilot still refused because its free-text answer omitted the requested citation. The saved first-gate observations include that refusal. H2-01 missed the intended constructor in the dense top five, so reordering alone could not recover it. The comparison depends on explicit type evidence preserved across docstring line breaks. H3's public-example selection did not improve the number of hidden-test passes on the five fixed candidate groups, consistent with the very weak unguided decoding baseline.
 
 \section{Recommendation and limitations}
-For lookup, use symbol chunking and hybrid rank fusion with a short passage list, expose the source IDs and ask the model to abstain when it cannot ground an answer. The encoder can run on CPU and generation can use the local RTX 4060 GPU. The measured Q4 allocation and local timings make it the natural starting point on this laptop. For code on this task set, the one-shot grounded route had five passing trials, all for the same task. Plain and tool-assisted versions had zero. Use the one-shot output as a reviewable draft. Check its assertions and assumptions about covariance before adapting it.
+For lookup, use symbol chunking and hybrid rank fusion with a short passage list, expose the source IDs and ask the model to abstain when it cannot ground an answer. The encoder can run on CPU and generation can use the local RTX 4060 GPU. The measured Q4 allocation and local timings make it the natural starting point on this laptop. For code, the 1.7B one-shot baseline passed five trials on one task. The 4B one-shot follow-up with 320 tokens passed 22 trials across five tasks. Use generated code as a reviewable draft and verify its assertions and covariance assumptions.
 
 The dataset covers one library version and one measurement domain. Answer accuracy is measured on a fixed stratified sample with one reviewer. Reciprocal annotation review and contribution sign-off remain open. Stronger code models, a targeted coverage audit for negative questions, and a broader controlled safety study would change the scope of the evaluation.
 
@@ -167,14 +184,14 @@ From the repository root, run \verb|python scripts/reproduire.py --rapide|. The 
 
 \begin{description}\raggedright
 \item[Model understanding] \path{tokenization.tex} from \path{tokenisation.json}. \path{ppl.tex} from \path{ppl.jsonl}. The worked example and name preferences are in \path{perplexite_3tokens.json} and \path{vrai_faux.jsonl}.
-\item[Inference and adaptation] \path{temperature.png} from \path{decoding.jsonl}, \path{quantization.tex} from \path{quantization.jsonl}, and \path{lora.png} from \path{lora.json}. The format and alias outputs are in \path{format.jsonl} and \path{h1.jsonl}.
+\item[Inference and adaptation] \path{temperature.png} from \path{decoding.jsonl}, \path{quantization.tex} from \path{quantization.jsonl}, and \path{lora.png} from \path{lora.json}. The original format and alias outputs are in \path{format.jsonl} and \path{h1.jsonl}. \path{format-budget.tex} also uses the full CPU and CUDA rows under \path{resultats/format-budget/}.
 \item[Retrieval and generation] \path{retrieval.tex} and \path{retrieval-by-type.tex} from \path{recherche.jsonl} and the question bank. \path{generation.tex}, \path{generation-evidence.tex} and \path{passages.png} use \path{generation.jsonl} and the same bank.
-\item[Agent, defenses and analysis] \path{tasks.tex} and \path{agent-tools.tex} from \path{taches.jsonl}, \path{defense-cost.tex} from \path{defenses.json}, and \path{errors.tex} from \path{erreurs.jsonl} checked against \path{decoding.jsonl}. The two remaining hypothesis records are \path{h2.jsonl} and \path{h3.jsonl}.
+\item[Agent, defenses and analysis] \path{tasks.tex} and \path{agent-tools.tex} from \path{taches.jsonl}. \path{coding-budget.tex} uses the paired rows in \path{resultats/coding-budget/}. \path{defense-cost.tex} comes from \path{defenses.json}, and \path{errors.tex} from \path{erreurs.jsonl} checked against \path{decoding.jsonl}. The two remaining hypothesis records are \path{h2.jsonl} and \path{h3.jsonl}.
 \end{description}
 
 The isolated replay and PDF build also work offline.
 \begin{verbatim}
-python scripts/replay_course.py
+python scripts/replay_course.py --report resultats/tableaux/replay-course.md
 latexmk -pdf -halt-on-error -cd rapport/rapport.tex
 \end{verbatim}
 The README gives the commands for a fresh model run.
