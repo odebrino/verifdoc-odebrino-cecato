@@ -47,3 +47,8 @@ The course extract is the starting corpus. A runtime check with uncertainties 3.
 ## 2026-12-06 · Tokenizer comparison inputs
 
 The pilot uses the 84 curated documentation entries, six draft English questions, and the shared-calibration Python example. Both models receive the same input texts and five-passage prompt. We record whitespace-delimited word counts and character counts including whitespace. The planned inference budget is 2,048 tokens. The pilot measures the plain prompt so the effect of chat-message framing can be measured separately when the inference pipeline is available.
+
+
+## 2026-12-12 · Lot 2 perplexity and API-pair scoring design
+
+Before scoring perplexity, Felipe prepared three evaluation categories targeting at least 5,000 SmolLM2 tokens each: the 92 curated docstrings in `data/corpus/uncertainties.jsonl`, standalone usage scripts in `data/ppl/python_examples.py`, and technical prose in `data/ppl/english_prose.txt`. `scripts/score_perplexity.py` evaluates `HuggingFaceTB/SmolLM2-360M-Instruct` at the pinned revision using non-overlapping predicted tokens over a 1,024-token sliding window with a 512-token stride, saves a three-token manual verification snapshot, and scores 24 real-vs-invented API name pairs (`data/paires_api.jsonl`) conditioned on shared context prefixes to test whether raw token log-probabilities distinguish documented symbols from plausible fabrications.
