@@ -61,3 +61,7 @@ Rafael confirmed authorship of the originals for Q21–Q40, including the eight 
 ## 2026-12-12 · Lot 2 perplexity and API-pair scoring design
 
 Before scoring perplexity, Felipe prepared three evaluation categories targeting at least 5,000 SmolLM2 tokens each: the 92 curated docstrings in `data/corpus/uncertainties.jsonl`, standalone usage scripts in `data/ppl/python_examples.py`, and technical prose in `data/ppl/english_prose.txt`. `scripts/score_perplexity.py` evaluates `HuggingFaceTB/SmolLM2-360M-Instruct` at the pinned revision using non-overlapping predicted tokens over a 1,024-token sliding window with a 512-token stride, saves a three-token manual verification snapshot, and scores 24 real-vs-invented API name pairs (`data/paires_api.jsonl`) conditioned on shared context prefixes to test whether raw token log-probabilities distinguish documented symbols from plausible fabrications.
+
+## 2026-12-12 · Freeze candidate benchmark for measured runs
+
+Use the revised question bank, with the version 3.2.3 wrapper keyword behavior applied to Q20. Keep the existing question IDs and record the revised prompts in separate run files. Compare RAG passage counts 1, 3, 5 and 8. Hold the model, seed and output budget constant across those settings. For decoding use temperatures 0, 0.4, 0.8 and 1.2, five trials each. Preserve the existing eight task statements and add seven statements covering matrix, formatting and propagation APIs. Store the assertions separately from inference requests and reserve student sign-off for the review packet.
