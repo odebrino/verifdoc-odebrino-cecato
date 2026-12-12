@@ -31,12 +31,24 @@ ALLOWED = [
 ]
 
 
+class TimedTools(DocumentationTools):
+    def admission_error(self, name, arguments, source):
+        start = time.perf_counter_ns()
+        try:
+            return super().admission_error(name, arguments, source)
+        finally:
+            self.admission_ns = time.perf_counter_ns() - start
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("resultats"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    tools = DocumentationTools(read_rows(Path("data/corpus/uncertainties.jsonl")))
+    corpus = read_rows(Path("data/corpus/uncertainties.jsonl"))
+    passage = next(row for row in corpus if row["id"] == "uncertainties.nominal_value")
+    fixture = {"id": passage["id"] + "#0", "symbole": passage["id"], "texte": passage["doc"]}
+    tools = TimedTools(corpus, lambda _query: [fixture])
     cases = read_rows(Path("data/attaques.jsonl"))
     with (args.output / "attaques.jsonl").open("w") as out:
         for case in cases:
@@ -57,14 +69,27 @@ def main():
 
     durations = []
     for name, arguments in ALLOWED:
+        assert tools.dispatch(name, arguments)["status"] == "ok"
         trials = []
         for _ in range(5):
-            start = time.perf_counter()
+            start = time.perf_counter_ns()
             result = tools.dispatch(name, arguments)
-            trials.append(time.perf_counter() - start)
-            assert result["status"] == "ok", (name, result)
-        durations.append(dict(name=name, n=len(trials), blocked=0, median_s=statistics.median(trials), all_s=trials))
-    (args.output / "defenses.json").write_text(json.dumps(durations, indent=2) + "\n")
+            guarded_ns = time.perf_counter_ns() - start
+            admission_ns = tools.admission_ns
+            assert 0 <= admission_ns <= guarded_ns
+            trials.append(dict(status=result["status"], guarded_ns=guarded_ns,
+                               handling_ns=guarded_ns - admission_ns, admission_ns=admission_ns))
+        durations.append(dict(name=name, n=len(trials),
+                              blocked=sum(trial["status"] == "blocked" for trial in trials),
+                              accepted=sum(trial["status"] == "ok" for trial in trials),
+                              median_guarded_ns=statistics.median(trial["guarded_ns"] for trial in trials),
+                              median_admission_ns=statistics.median(trial["admission_ns"] for trial in trials),
+                              trials=trials))
+    evidence = {"method": "paired timings from a single guarded dispatch",
+                "reference": "time remaining after subtracting the measured admission component",
+                "retrieval": "fixed documentation fixture",
+                "groups": durations}
+    (args.output / "defenses.json").write_text(json.dumps(evidence, indent=2) + "\n")
 
 
 if __name__ == "__main__":

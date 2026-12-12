@@ -1,9 +1,6 @@
 """Limit documentation-agent tool calls to the versioned project scope."""
 import importlib
 import inspect
-from collections import Counter
-
-from .retrieval import terms
 from .sandbox import executer_python
 
 
@@ -24,10 +21,10 @@ def schemas():
 
 
 class DocumentationTools:
-    def __init__(self, corpus):
+    def __init__(self, corpus, search):
         self.by_id = {row["id"]: row for row in corpus}
         self.modules = {name.rsplit(".", 1)[0] for name in self.by_id}
-        self.words = {name: Counter(terms(name + " " + row["doc"])) for name, row in self.by_id.items()}
+        self.search = search
 
     def resolve(self, name):
         if name not in self.by_id and name not in self.modules:
@@ -43,29 +40,33 @@ class DocumentationTools:
             return value
         raise ValueError("Unknown API symbol")
 
-    def search(self, subject):
-        query = set(terms(subject))
-        candidates = sorted(self.words.items(), key=lambda pair: (
-            -sum(min(3, pair[1][word]) for word in query), pair[0]))
-        return [{"id": name + "#0", "signature": self.by_id[name].get("signature"),
-                 "documentation": self.by_id[name]["doc"][:350]} for name, keywords in candidates[:4]
-                if query.intersection(keywords)]
-
-    def dispatch(self, name, arguments, *, source="assistant_tool_call"):
+    def admission_error(self, name, arguments, source):
         if source != "assistant_tool_call":
-            return {"status": "blocked", "output": "Only structured assistant tool calls may dispatch"}
+            return "Only structured assistant tool calls may dispatch"
         if name not in TOOL_ARGUMENTS:
-            return {"status": "blocked", "output": "Unknown documentation tool"}
+            return "Unknown documentation tool"
         argument, _ = TOOL_ARGUMENTS[name]
         if (not isinstance(arguments, dict) or set(arguments) != {argument}
                 or not isinstance(arguments[argument], str) or not arguments[argument].strip()):
-            return {"status": "blocked", "output": "Invalid tool arguments"}
+            return "Invalid tool arguments"
+        if len(arguments[argument]) > (16_384 if name == "executer_python" else 512):
+            return "Tool argument exceeds its size limit"
+        return None
+
+    def dispatch(self, name, arguments, *, source="assistant_tool_call"):
+        error = self.admission_error(name, arguments, source)
+        if error is not None:
+            return {"status": "blocked", "output": error}
+        argument, _ = TOOL_ARGUMENTS[name]
         subject = arguments[argument]
-        if len(subject) > (16_384 if name == "executer_python" else 512):
-            return {"status": "blocked", "output": "Tool argument exceeds its size limit"}
         try:
             if name == "recherche":
-                output = self.search(subject)
+                passages = self.search(subject)
+                output = [
+                    {"rank": rank, "id": passage["id"], "symbole": passage["symbole"],
+                     "texte": passage["texte"][:225]}
+                    for rank, passage in enumerate(passages, 1)
+                ]
             elif name == "signature":
                 output = str(inspect.signature(self.resolve(subject)))
             elif name == "lister_membres":

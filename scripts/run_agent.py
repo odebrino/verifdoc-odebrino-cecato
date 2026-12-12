@@ -7,13 +7,14 @@ import sys
 import time
 from pathlib import Path
 
+from agent_retrieval import CORPUS, RetrievalWorker
 from run_inference import api, read_rows
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from verifdoc.tools import DocumentationTools, schemas
 
 MODEL = "qwen3:1.7b"
-PROTOCOL = "structured-final-v2"
+PROTOCOL = "structured-final-v3-rrf"
 PROMPT = (
     "Implement the requested function using uncertainties 3.2.3. "
     "Check the relevant API with recherche or signature before choosing how to implement it. "
@@ -76,7 +77,11 @@ def run_trial(tools, text, trial, step_limit):
             name = function.get("name", "")
             outcome = tools.dispatch(name, function.get("arguments"))
             trace[-1]["tools"].append({"name": name, "result": outcome})
-            output = json.dumps(outcome, ensure_ascii=False)[:1700]
+            output = json.dumps(outcome, ensure_ascii=False, separators=(",", ":"))
+            if len(output) > 1700:
+                output = json.dumps({"status": outcome["status"], "output": str(outcome["output"])[:1200],
+                                     "truncated": True}, ensure_ascii=False)
+            trace[-1]["tools"][-1]["delivered"] = output
             messages.append({"role": "tool", "tool_name": name, "content": output})
     return {"code": code, "etapes": len(trace), "latence_s": time.monotonic()-start, "stop": stop, "trace": trace}
 
@@ -88,6 +93,8 @@ def main():
     parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--steps", type=int, default=3)
     parser.add_argument("--ids", nargs="+")
+    parser.add_argument("--retrieval-python", type=Path, default=sys.executable)
+    parser.add_argument("--encoder", type=Path)
     args = parser.parse_args()
     rows = read_rows(args.tasks)
     selected = [row for row in rows if not args.ids or row["id"] in args.ids]
@@ -98,13 +105,14 @@ def main():
     done = {(row["tid"], row["essai"]): row for row in prior}
     if len(done) != len(prior):
         raise ValueError("Duplicate stored agent trial")
-    tools = DocumentationTools(read_rows(Path("data/corpus/uncertainties.jsonl")))
     args.output.parent.mkdir(exist_ok=True, parents=True)
-    with args.output.open("a") as out:
+    with RetrievalWorker(args.retrieval_python, args.encoder) as retrieval, args.output.open("a") as out:
+        tools = DocumentationTools(read_rows(CORPUS), retrieval.search)
         for row in selected:
             for trial in range(1, args.trials+1):
                 key = row["id"], trial
-                config = {"digest": digest, "statement": row["enonce"], "step_limit": args.steps, "protocol": PROTOCOL}
+                config = {"digest": digest, "statement": row["enonce"], "step_limit": args.steps,
+                          "protocol": PROTOCOL, "retrieval": retrieval.fingerprint}
                 if key in done:
                     if done[key]["input"] != config:
                         raise ValueError(f"Agent benchmark settings changed for {key}")

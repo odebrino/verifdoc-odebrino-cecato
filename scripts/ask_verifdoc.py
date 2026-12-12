@@ -1,9 +1,11 @@
 """Ask the local documentation assistant or request a bounded coding run."""
 import argparse
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+from agent_retrieval import RetrievalWorker
 from run_agent import DocumentationTools, extract_code, run_trial
 from run_inference import api, budget_passages, make_request, question_reply, read_rows
 
@@ -15,12 +17,16 @@ def main():
     mode.add_argument("--task", action="store_true", help="Generate a one-shot grounded code candidate")
     mode.add_argument("--agent", action="store_true", help="Run the bounded tool-calling comparison")
     parser.add_argument("--encoder", type=Path)
+    parser.add_argument("--retrieval-python", type=Path, default=sys.executable)
     parser.add_argument("--tokenizer", type=Path)
     parser.add_argument("--passages", type=int, choices=range(1, 11))
     args = parser.parse_args()
     corpus = read_rows(Path("data/corpus/uncertainties.jsonl"))
     if args.agent:
-        print(json.dumps(run_trial(DocumentationTools(corpus), args.query, 1, 3), ensure_ascii=False))
+        with RetrievalWorker(args.retrieval_python, args.encoder) as retrieval:
+            result = run_trial(DocumentationTools(corpus, retrieval.search), args.query, 1, 3)
+            result["retrieval"] = retrieval.fingerprint
+        print(json.dumps(result, ensure_ascii=False))
         return
     from transformers import AutoTokenizer
 

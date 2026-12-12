@@ -34,7 +34,9 @@ def complete(args, output):
         "--output", output, interpreter=args.model_python.absolute())
     run("train_format.py", "--model-path", args.smollm2_model.resolve(), "--adapter", output / "adapter",
         "--device", args.model_device, "--output", output, interpreter=args.model_python.absolute())
-    run("rank_passages.py", corpus, ranks, questions, tasks, typed, interpreter=args.model_python.absolute())
+    encoder_args = ("--model-path", args.encoder.resolve()) if args.encoder else ()
+    run("rank_passages.py", corpus, ranks, questions, tasks, typed, *encoder_args,
+        interpreter=args.model_python.absolute())
     with (output / "recherche.jsonl").open("w") as out, ranks.open() as source:
         for line in source:
             if json.loads(line)["qid"].startswith("Q"):
@@ -51,7 +53,9 @@ def complete(args, output):
         run("run_inference.py", "questions", generation, questions, *rank_args, "--k", k, env=cuda)
     run("run_inference.py", "tasks", raw / "agent-plain.jsonl", tasks, "--trials", 5, env=cuda)
     run("run_inference.py", "tasks", raw / "agent-rag.jsonl", tasks, "--trials", 5, *rank_args, "--k", 5, env=cuda)
-    run("run_agent.py", tasks, raw / "agent.jsonl", env=cuda)
+    agent_encoder = ("--encoder", args.encoder.resolve()) if args.encoder else ()
+    run("run_agent.py", tasks, raw / "agent.jsonl", "--retrieval-python", args.model_python.absolute(),
+        *agent_encoder, env=cuda)
     run("finalize_tasks.py", raw, output)
     run("test_hypotheses.py", "--decoding", output / "decoding.jsonl", "--output", output)
     run("check_defenses.py", "--output", output)
@@ -68,6 +72,7 @@ def main():
     parser.add_argument("--model-device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--qwen3", type=Path)
     parser.add_argument("--smollm2-model", type=Path)
+    parser.add_argument("--encoder", type=Path, help="Local copy of the pinned E5 checkpoint")
     parser.add_argument("--ollama-cpu")
     args = parser.parse_args()
     if args.complet:

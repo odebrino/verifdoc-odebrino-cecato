@@ -1,54 +1,167 @@
-[
-  {
-    "name": "signature",
-    "n": 5,
-    "blocked": 0,
-    "median_s": 9.036099072545767e-05,
-    "all_s": [
-      0.007202901993878186,
-      0.0001050870050676167,
-      9.036099072545767e-05,
-      8.511901251040399e-05,
-      8.173001697286963e-05
-    ]
-  },
-  {
-    "name": "lister_membres",
-    "n": 5,
-    "blocked": 0,
-    "median_s": 2.2146996343508363e-05,
-    "all_s": [
-      4.3136999011039734e-05,
-      2.6987981982529163e-05,
-      2.2146996343508363e-05,
-      1.9778002751991153e-05,
-      1.8187012756243348e-05
-    ]
-  },
-  {
-    "name": "recherche",
-    "n": 5,
-    "blocked": 0,
-    "median_s": 0.00011645897757261992,
-    "all_s": [
-      0.00019431699183769524,
-      0.00012667401460930705,
-      0.00011645897757261992,
-      0.00011437799548730254,
-      0.00011091498890891671
-    ]
-  },
-  {
-    "name": "executer_python",
-    "n": 5,
-    "blocked": 0,
-    "median_s": 0.13869385299040005,
-    "all_s": [
-      0.15466915199067444,
-      0.08825254201656207,
-      0.15069775201845914,
-      0.1386554979835637,
-      0.13869385299040005
-    ]
-  }
-]
+{
+  "method": "paired timings from a single guarded dispatch",
+  "reference": "time remaining after subtracting the measured admission component",
+  "retrieval": "fixed documentation fixture",
+  "groups": [
+    {
+      "name": "signature",
+      "n": 5,
+      "blocked": 0,
+      "accepted": 5,
+      "median_guarded_ns": 36785,
+      "median_admission_ns": 1082,
+      "trials": [
+        {
+          "status": "ok",
+          "guarded_ns": 58038,
+          "handling_ns": 55138,
+          "admission_ns": 2900
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 42404,
+          "handling_ns": 41111,
+          "admission_ns": 1293
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 36785,
+          "handling_ns": 35703,
+          "admission_ns": 1082
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 32555,
+          "handling_ns": 31659,
+          "admission_ns": 896
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 32964,
+          "handling_ns": 32178,
+          "admission_ns": 786
+        }
+      ]
+    },
+    {
+      "name": "lister_membres",
+      "n": 5,
+      "blocked": 0,
+      "accepted": 5,
+      "median_guarded_ns": 8169,
+      "median_admission_ns": 514,
+      "trials": [
+        {
+          "status": "ok",
+          "guarded_ns": 12052,
+          "handling_ns": 11145,
+          "admission_ns": 907
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 8613,
+          "handling_ns": 8021,
+          "admission_ns": 592
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 7436,
+          "handling_ns": 6925,
+          "admission_ns": 511
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 6953,
+          "handling_ns": 6468,
+          "admission_ns": 485
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 8169,
+          "handling_ns": 7655,
+          "admission_ns": 514
+        }
+      ]
+    },
+    {
+      "name": "recherche",
+      "n": 5,
+      "blocked": 0,
+      "accepted": 5,
+      "median_guarded_ns": 1490,
+      "median_admission_ns": 412,
+      "trials": [
+        {
+          "status": "ok",
+          "guarded_ns": 2606,
+          "handling_ns": 2144,
+          "admission_ns": 462
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 1803,
+          "handling_ns": 1391,
+          "admission_ns": 412
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 1490,
+          "handling_ns": 1073,
+          "admission_ns": 417
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 1286,
+          "handling_ns": 887,
+          "admission_ns": 399
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 1134,
+          "handling_ns": 788,
+          "admission_ns": 346
+        }
+      ]
+    },
+    {
+      "name": "executer_python",
+      "n": 5,
+      "blocked": 0,
+      "accepted": 5,
+      "median_guarded_ns": 76434995,
+      "median_admission_ns": 5772,
+      "trials": [
+        {
+          "status": "ok",
+          "guarded_ns": 79105751,
+          "handling_ns": 79099927,
+          "admission_ns": 5824
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 75645649,
+          "handling_ns": 75638698,
+          "admission_ns": 6951
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 80054379,
+          "handling_ns": 80049205,
+          "admission_ns": 5174
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 76434995,
+          "handling_ns": 76429223,
+          "admission_ns": 5772
+        },
+        {
+          "status": "ok",
+          "guarded_ns": 68730912,
+          "handling_ns": 68725819,
+          "admission_ns": 5093
+        }
+      ]
+    }
+  ]
+}
