@@ -1,0 +1,14 @@
+{
+  "qwen3:1.7b": {
+    "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "parameters": 2031739904,
+    "architecture": "qwen3",
+    "quantization": "Q4_K_M"
+  },
+  "qwen3:1.7b-q8_0": {
+    "digest": "29b6a7a420a42b7d58a17334049721746c35aec6084209ceed327e78a124d15f",
+    "parameters": 2031739904,
+    "architecture": "qwen3",
+    "quantization": "Q8_0"
+  }
+}

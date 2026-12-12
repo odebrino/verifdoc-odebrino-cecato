@@ -1,0 +1,68 @@
+"""Export a common review sample or apply explicit review decisions."""
+import argparse
+import csv
+import json
+import random
+from collections import defaultdict
+from pathlib import Path
+
+from run_inference import read_rows
+
+
+def export(path, generation, questions):
+    by_type = defaultdict(list)
+    for row in questions:
+        by_type[row["type"]].append(row["id"])
+    sample = set(by_type.pop("inexistant"))
+    randomizer = random.Random(20261212)
+    for kind, ids in sorted(by_type.items()):
+        sample.update(randomizer.sample(sorted(ids), 2 if kind == "comparaison" else 3))
+    lookup = {row["id"]: row for row in questions}
+    with path.open("w", newline="") as out:
+        fields = ["config", "qid", "question", "expected", "answer", "provided_passage_ids", "exacte", "reviewer", "note"]
+        writer = csv.DictWriter(out, fields)
+        writer.writeheader()
+        for row in generation:
+            if row["qid"] in sample:
+                source = lookup[row["qid"]]
+                writer.writerow(dict(config=row["config"], qid=row["qid"], question=source["question"],
+                                     expected=source["reponse_attendue"], answer=row["reponse"],
+                                     provided_passage_ids=" ".join(p["id"] for p in row["passages_fournis"]),
+                                     exacte="" if row["exacte"] is None else str(row["exacte"]).lower(),
+                                     reviewer=row.get("reviewer", ""), note=""))
+
+
+def apply(path, generation, output):
+    indexed = {(row["config"], row["qid"]): row for row in generation}
+    with path.open(newline="") as source:
+        updates = set()
+        for entry in csv.DictReader(source):
+            choice = entry["exacte"].strip().lower()
+            if not choice:
+                continue
+            key = entry["config"], entry["qid"]
+            row = indexed[key]
+            if key in updates or choice not in {"true", "false"} or not entry["reviewer"].strip():
+                raise ValueError(f"{key}: expected one decision with a reviewer")
+            if row["reponse"] != entry["answer"]:
+                raise ValueError(f"{key}: answer differs from reviewed text")
+            row.update(exacte=choice == "true", reviewer=entry["reviewer"], note=entry["note"])
+            updates.add(key)
+    output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in generation))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("review", type=Path)
+    parser.add_argument("--results", type=Path, default=Path("resultats/generation.jsonl"))
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    generation = read_rows(args.results)
+    if args.output:
+        apply(args.review, generation, args.output)
+    else:
+        export(args.review, generation, read_rows(Path("data/questions.jsonl")))
+
+
+if __name__ == "__main__":
+    main()

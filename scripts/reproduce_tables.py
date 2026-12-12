@@ -142,6 +142,16 @@ def report(data, results, output):
           ([r["refusal"] for _, r in cuts], [r["false_refusal"] for _, r in cuts]),
           ("Correct refusal", "False refusal"), "Provided passages", "Fraction of relevant questions",
           "Passage-count sweep", figures / "passages.png")
+    errors = read_rows(results / "erreurs.jsonl") if (results / "erreurs.jsonl").exists() else []
+    keyed = {(r["tid"], r["config"], r["essai"]): r for r in decoded}
+    for error in errors:
+        if keyed[error["tid"], error["config"], error["essai"]]["reussi"]:
+            raise ValueError(f"Recorded error unexpectedly passed: {error['tid']}")
+    with (tables / "errors.tex").open("w") as out:
+        for error in errors:
+            out.write(r"\item[\texttt{" + tex(error["tid"]) + r"}] \emph{"
+                      + tex(error["category"]) + "}. " + tex(error["observation"]) + " "
+                      + tex(error["correction"]) + "\n")
     summary = dict(retrieval=retrieval, generation=answers, agent=tasks)
     (tables / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     for mode, args in (
