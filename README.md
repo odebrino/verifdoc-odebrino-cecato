@@ -26,14 +26,14 @@ python3.12 -m venv /path/to/verifdoc-model-env
 /path/to/verifdoc-model-env/bin/python -m pip install -r requirements.txt -r requirements-models.txt
 ```
 
-For a documentation answer, use the model environment and the cached multilingual E5 and Qwen3 tokenizer. Use the same model environment for a one-shot grounded coding candidate. Use the system-based environment for the bounded agent so it can launch the sandbox. The agent returns a candidate program and its trace.
+For a documentation answer, use the model environment and the cached multilingual E5 and Qwen3 tokenizer. Use the same model environment for a one-shot grounded coding candidate. Use the system-based environment for the bounded agent so it can launch the sandbox. The agent uses the measured symbol-mode reciprocal-rank fusion index through a local process in the model environment and returns a candidate program and its trace. Prepare the pinned E5 checkpoint in the local cache or supply its snapshot directory with `--encoder`.
 
 ```bash
 /path/to/verifdoc-model-env/bin/python scripts/ask_verifdoc.py \
   "How can I obtain the shared covariance of two uncertain readings?"
 /path/to/verifdoc-model-env/bin/python scripts/ask_verifdoc.py --task \
   "Write reading_std(x) to return the standard deviation of an exact or uncertain scalar."
-python scripts/ask_verifdoc.py --agent \
+python scripts/ask_verifdoc.py --agent --retrieval-python /path/to/verifdoc-model-env/bin/python \
   "Write reading_std(x) to return the standard deviation of an exact or uncertain scalar."
 ```
 
@@ -65,7 +65,11 @@ OLLAMA_HOST=http://127.0.0.1:11434 python scripts/reproduire.py --complet \
   --ollama-cpu http://127.0.0.1:11435
 ```
 
-Run `python scripts/check_benchmarks.py` to validate the input sizes, task assertions and split boundaries. Review [the final report](rapport/rapport.pdf), [the answer-review packet](rapport/answer-review.csv), and [the review instructions](rapport/review.md) before approving delivery. The earlier two-page project plan is [here](plan/livrable-1-plan.pdf).
+Verify the agent against the recorded retrieval results with
+`python scripts/check_agent_retrieval.py --retrieval-python /path/to/verifdoc-model-env/bin/python`.
+Use `--rankings /path/to/raw/rankings.jsonl` from a complete run to include the coding task queries.
+
+Run `python scripts/check_benchmarks.py` to validate input sizes, task assertions and split boundaries. For manual accuracy review, export a worksheet to a private location outside the repository with `python scripts/review_generation.py /path/to/private/answer-review.csv`. The importer checks the frozen stimuli and transfers only correctness labels. See the [final report](rapport/rapport.pdf) and the [two-page project plan](plan/livrable-1-plan.pdf).
 
 ## Materials and license
 

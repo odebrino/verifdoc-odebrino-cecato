@@ -73,3 +73,11 @@ The plain-text citation prompt triggered the fallback on nearly all passage-assi
 ## 2026-12-12 · Separate code parsing from model tool use
 
 The first 75 agent runs returned mostly prose around incomplete code and yielded a high replay rejection rate. Retain the traces for the failure analysis. Extract a complete fenced Python function when present. Otherwise use a bounded final turn with a structured code field, validate syntax, and preserve the original text so output failures and execution failures remain distinguishable. Repeat the 75 agent trials with the code budget and device unchanged.
+
+## 2026-12-12 · Close the measured retrieval mismatch
+
+Before the repeat, fix the agent search to the same symbol-mode reciprocal-rank fusion index as the measured retrieval experiment. Keep the 15 task statements, Q4 digest, seed sequence and three-turn bound unchanged. Preserve the plain and one-shot candidate rows where those settings still match. Replay all three conditions together and retain the actual calls and returned passage IDs in the traces.
+
+## 2026-12-12 · Pair the defensive timing observations
+
+Keep hard isolation and the dispatcher active throughout the measurement. Measure the admission check and total dispatch through the same invocation on fixed benign operations. Attribute only the measured component to admission cost. Record the permission fixture outcomes separately from any claim about live adversarial success.

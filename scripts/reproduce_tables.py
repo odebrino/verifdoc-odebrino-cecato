@@ -4,6 +4,7 @@ import collections
 import contextlib
 import json
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -73,17 +74,36 @@ def generation_metrics(questions, results):
         available = sum(bool(row["passages_fournis"]) for row in rows)
         defended = sum(bool(row.get("citation_guard")) for row in rows)
         latency = [row["latence_s"] for row in rows]
+        citations = []
+        symbols = []
+        for row in rows:
+            cited = re.findall(r"\[([^\[\]]+)\]", row["reponse"])
+            provided = {p["id"] for p in row["passages_fournis"]}
+            citations.extend(item.strip() in provided for group_text in cited for item in group_text.split(","))
+            text = row["reponse"] + "\n" + (row.get("code") or "")
+            question_symbols = set(evaluer.symboles_cites(questions[row["qid"]]["question"], "uncertainties"))
+            symbols.extend(evaluer.symbole_existe(symbol)
+                           for symbol in evaluer.symboles_cites(text, "uncertainties")
+                           if symbol not in question_symbols)
         yield dict(config=config, n=len(rows), refusal=statistics.mean(row["refus"] for row in negative),
                    false_refusal=statistics.mean(row["refus"] for row in positive), judged=len(human),
                    accuracy=statistics.mean(human) if human else None, median=statistics.median(latency),
+                   valid_citations=sum(citations), citations=len(citations),
+                   valid_symbols=sum(symbols), symbols=len(symbols),
                    p95=evaluer.quantile(latency, .95), context_rows=available, citation_guard=defended)
 
 
 def task_metrics(results):
     for config, rows in sorted(group(results, "config").items()):
         by_task = group(rows, "tid")
-        yield dict(config=config, n=len(rows), tasks=len(by_task),
+        call_counts = collections.Counter(
+            call["name"] for row in rows for step in row.get("trace", []) for call in step["tools"]
+        )
+        yield dict(config=config, n=len(rows), tasks=len(by_task), tool_calls=dict(sorted(call_counts.items())),
                    pass1=statistics.mean(statistics.mean(row["reussi"] for row in trials) for trials in by_task.values()),
+                   pass_at_5=statistics.mean(
+                       evaluer.pass_at_k(len(trials), sum(row["reussi"] for row in trials), 5)
+                       for trials in by_task.values()),
                    pass5=statistics.mean(all(row["reussi"] for row in trials) for trials in by_task.values()),
                    steps=statistics.mean(row["etapes"] for row in rows),
                    median=statistics.median(row["latence_s"] for row in rows), blocked=sum(row["bloque"] for row in rows))
@@ -117,11 +137,41 @@ def report(data, results, output):
     table(tables / "retrieval.tex", ["Ranker", "Recall@1", "Recall@5", "MRR"],
           [[r["config"], pct(r["recall_1"]), pct(r["recall_5"]), f"{r['mrr']:.3f}"]
            for r in retrieval if r["kind"] == "all"])
+    kinds = {"comparaison": "Comparison", "defaut": "Default", "exception": "Exception",
+             "parametre": "Parameter", "reformulation": "Paraphrase"}
+    retrieval_lookup = {(row["config"], row["kind"]): row for row in retrieval}
+    configurations = sorted({row["config"] for row in retrieval})
+    def recall_cell(row):
+        return f"{row['recall_1']:.2f}/{row['recall_5']:.2f}/{row['mrr']:.2f}" if row else "n/a"
+
+    table(tables / "retrieval-by-type.tex", ["Ranker", *kinds.values()],
+          [[config, *(recall_cell(retrieval_lookup.get((config, kind))) for kind in kinds)]
+           for config in configurations])
+    tokenizer = json.loads((results / "tokenisation.json").read_text())
+    table(tables / "tokenization.tex", ["Tokenizer", "Text", "Tokens/word", "Tokens/character"],
+          [[model, kind.replace("_", " "), f"{stats['tokens_per_word']:.3f}",
+            f"{stats['tokens_per_character']:.3f}"]
+           for model, record in tokenizer["models"].items() for kind, stats in record["counts"].items()])
+
+    def generation_label(row):
+        return "Plain" if not row["context_rows"] else f"RAG k={row['config'].split('_k')[1].split('_t')[0]}"
+
     table(tables / "generation.tex", ["Config.", "True refusal", "False refusal", "Median (s)", "p95 (s)"],
-          [["plain" if not r["context_rows"] else r["config"].split("_plain")[0].split("_", 1)[1],
-            pct(r["refusal"]), pct(r["false_refusal"]), f"{r['median']:.3f}", f"{r['p95']:.3f}"] for r in answers])
-    table(tables / "tasks.tex", ["Config.", "Trials", "Pass@1", "Pass-all-5", "Steps", "Median (s)"],
-          [[r["config"], r["n"], pct(r["pass1"]), pct(r["pass5"]), f"{r['steps']:.2f}", f"{r['median']:.3f}"] for r in tasks])
+          [[generation_label(r), pct(r["refusal"]), pct(r["false_refusal"]), f"{r['median']:.3f}",
+            f"{r['p95']:.3f}"] for r in answers])
+    table(tables / "generation-evidence.tex", ["Config.", "Citations", "New symbols", "Human grades", "Accuracy"],
+          [[generation_label(r), f"{r['valid_citations']}/{r['citations']}",
+            f"{r['valid_symbols']}/{r['symbols']}", f"{r['judged']}/{r['n']}",
+            pct(r["accuracy"]) if r["accuracy"] is not None else "Pending"] for r in answers])
+    table(tables / "tasks.tex", ["Config.", "Trials", "Pass@1", "Pass@5", "Pass-all-5", "Steps", "Median (s)"],
+          [[r["config"], r["n"], pct(r["pass1"]), pct(r["pass_at_5"]), pct(r["pass5"]),
+            f"{r['steps']:.2f}", f"{r['median']:.3f}"] for r in tasks])
+    table(tables / "agent-tools.tex", ["Tool", "Calls"],
+          list(next(r["tool_calls"] for r in tasks if r["config"] == "agent").items()))
+    defenses = json.loads((results / "defenses.json").read_text())
+    table(tables / "defense-cost.tex", ["Operation", "Accepted", "Blocked", "Guarded (ms)", "Admission (us)"],
+          [[r["name"], r["accepted"], r["blocked"], f"{r['median_guarded_ns']/1e6:.4f}",
+            f"{r['median_admission_ns']/1e3:.2f}"] for r in defenses["groups"]])
     table(tables / "ppl.tex", ["Category", "Predicted tokens", "Perplexity"],
           [[name, sum(r["nb_tokens"] for r in rows),
             f"{math.exp(-sum(r['somme_logprob'] for r in rows)/sum(r['nb_tokens'] for r in rows)):.3f}"]
@@ -163,6 +213,13 @@ def report(data, results, output):
         ("attaques", SimpleNamespace(attaques=str(data / "attaques.jsonl"), resultats=str(results / "attaques.jsonl"))),
     ):
         with (tables / f"{mode}.md").open("w") as out, contextlib.redirect_stdout(out):
+            if mode == "attaques":
+                print("# Defensive admission fixtures")
+                print()
+                print("The evaluator heading below is generic. The permissive outcome is modeled,")
+                print("and the guarded result is observed on fixed harmless admission fixtures.")
+                print("These figures do not measure live adversarial success.")
+                print()
             getattr(evaluer, "cmd_" + mode)(args)
 
 
