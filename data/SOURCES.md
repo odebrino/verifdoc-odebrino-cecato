@@ -25,3 +25,7 @@ The entries for `uncertainties.unumpy.ulinalg.pinv`, `uncertainties.unumpy.ulina
 | Curated corpus | 92 | 6,754 | 10,802 | 11,731 |
 
 Counts cover the `doc` field. Words are whitespace-delimited. Each entry is encoded separately without special tokens using Qwen/Qwen3-1.7B at `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` and HuggingFaceTB/SmolLM2-360M-Instruct at `a10cc1512eabd3dde888204e902eca88bddb4951`.
+
+## Language-model evaluation material
+
+The Python examples in `ppl/python_examples.py` and the English prose in `ppl/english_prose.txt` are original course-project materials covered by the repository's MIT license. The evaluation script scores them separately from the extracted upstream docstrings. The structured-format dataset also uses licensed course-project and upstream API documentation. The build script keeps training and test symbols disjoint and preserves the original API license notice in this repository.
