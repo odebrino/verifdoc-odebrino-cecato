@@ -26,12 +26,14 @@ python3.12 -m venv /path/to/verifdoc-model-env
 /path/to/verifdoc-model-env/bin/python -m pip install -r requirements.txt -r requirements-models.txt
 ```
 
-For a documentation answer, use the model environment and the cached multilingual E5 and Qwen3 tokenizer. For a coding task, use the system-based environment so the tool can launch the sandbox. The command returns a candidate program and a trace.
+For a documentation answer, use the model environment and the cached multilingual E5 and Qwen3 tokenizer. Use the same model environment for a one-shot grounded coding candidate. Use the system-based environment for the bounded agent so it can launch the sandbox. The agent returns a candidate program and its trace.
 
 ```bash
 /path/to/verifdoc-model-env/bin/python scripts/ask_verifdoc.py \
   "How can I obtain the shared covariance of two uncertain readings?"
-python scripts/ask_verifdoc.py --task \
+/path/to/verifdoc-model-env/bin/python scripts/ask_verifdoc.py --task \
+  "Write reading_std(x) to return the standard deviation of an exact or uncertain scalar."
+python scripts/ask_verifdoc.py --agent \
   "Write reading_std(x) to return the standard deviation of an exact or uncertain scalar."
 ```
 
