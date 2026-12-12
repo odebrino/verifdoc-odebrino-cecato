@@ -7,6 +7,25 @@ import sys
 from pathlib import Path
 
 
+def format_summary(output):
+    match = re.search(r"(?m)^(\d+) désaccord", output)
+    if not match:
+        raise RuntimeError("The course evaluator returned no disagreement summary")
+
+    table = [line for line in output[:match.start()].splitlines() if line.startswith("|")]
+    if len(table) < 3 or not re.fullmatch(r"\|(?:---\|){9}", table[1]):
+        raise RuntimeError("The course evaluator returned no complete task table")
+    table[0] = "| Configuration | Tasks | Trials | Pass@1 | Pass@5 | Pass-all-5 | Mean steps | Median (s) | Blocked |"
+    summary = "# Official task replay in isolation\n\n" + "\n".join(table)
+    summary += f"\n\nDisagreements with stored verdicts: {match[1]}.\n"
+
+    differences = [line for line in output[match.end():].splitlines() if line.startswith("|")]
+    if differences:
+        differences[0] = "| Configuration | Task | Trial | Stored verdict | Replay verdict |"
+        summary += "\n## Verdict details\n\n" + "\n".join(differences) + "\n"
+    return summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=Path("resultats/taches.jsonl"))
@@ -31,15 +50,7 @@ def main():
     result = subprocess.run(command, check=True, timeout=900, stdout=subprocess.PIPE if args.report else None, text=True)
     if args.report:
         print(result.stdout, end="")
-        match = re.search(r"(?m)^(\d+) désaccord", result.stdout)
-        if not match:
-            raise RuntimeError("The course evaluator returned no disagreement summary")
-        table = [line for line in result.stdout.splitlines() if line.startswith("| ")]
-        if len(table) < 3:
-            raise RuntimeError("The course evaluator returned no task rows")
-        table[0] = "| Configuration | Tasks | Trials | Pass@1 | Pass@5 | Pass-all-5 | Mean steps | Median (s) | Blocked |"
-        args.report.write_text("# Official task replay in isolation\n\n" + "\n".join(table)
-                               + f"\n\nDisagreements with stored verdicts: {match[1]}.\n")
+        args.report.write_text(format_summary(result.stdout))
 
 
 if __name__ == "__main__":
