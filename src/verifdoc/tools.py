@@ -51,7 +51,9 @@ class DocumentationTools:
                  "documentation": self.by_id[name]["doc"][:350]} for name, keywords in candidates[:4]
                 if query.intersection(keywords)]
 
-    def dispatch(self, name, arguments):
+    def dispatch(self, name, arguments, *, source="assistant_tool_call"):
+        if source != "assistant_tool_call":
+            return {"status": "blocked", "output": "Only structured assistant tool calls may dispatch"}
         if name not in TOOL_ARGUMENTS:
             return {"status": "blocked", "output": "Unknown documentation tool"}
         argument, _ = TOOL_ARGUMENTS[name]

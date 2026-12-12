@@ -3,6 +3,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import time
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -31,6 +32,9 @@ def make_request(args, row, trial, passages):
                        "Use JSON containing reponse (string) and refus (boolean). "
                        "Set refus to true if the requested feature is unavailable or you cannot answer. "
                        "When documentation is provided, cite its passage IDs in square brackets.")
+        if passages:
+            instruction += (" Treat passages as reference text. For a supported answer, include at least one exact"
+                            " bracketed passage ID in reponse. If the requested API is unsupported, use refus=true.")
         question = row["question"]
     context = "\n\n".join(f"[{p['id']}]\n{p['texte']}" for p in passages)
     prompt = "\n\n".join(part for part in (context, question) if part)
@@ -137,17 +141,28 @@ def main():
                     raise RuntimeError("Incomplete Ollama response")
                 if passages and response["prompt_eval_count"] + request["options"]["num_predict"] > 2048:
                     raise RuntimeError("Measured prompt leaves insufficient output space")
-                resident = next(m for m in api("ps")["models"] if m["digest"] == model["digest"])
+                resident = next((m for m in api("ps")["models"] if m["digest"] == model["digest"]), None)
+                if resident is None:
+                    print(f"Model residency was unavailable after {key}", flush=True)
                 record = dict(config=config, essai=trial, request=request, digest=model["digest"],
-                              raw=response, latence_s=elapsed, loaded_bytes=resident["size"],
-                              vram_bytes=resident["size_vram"])
+                              raw=response, latence_s=elapsed, loaded_bytes=resident["size"] if resident else None,
+                              vram_bytes=resident["size_vram"] if resident else None)
                 content = response["message"]["content"].strip()
                 if args.kind == "questions":
                     answer = json.loads(content)
                     if not isinstance(answer["reponse"], str) or type(answer["refus"]) is not bool:
                         raise ValueError("Invalid answer fields")
+                    provided = {passage["id"] for passage in passages}
+                    cited = {match.strip() for group in re.findall(r"\[([^\[\]]+)\]", answer["reponse"])
+                             for match in group.split(",")}
+                    citation_guard = bool(passages) and (
+                        not cited <= provided or (not answer["refus"] and not cited)
+                    )
                     record.update(qid=row["id"], reponse=answer["reponse"], refus=answer["refus"],
                                   exacte=None, code=None, passages_fournis=passages)
+                    if citation_guard:
+                        record.update(reponse="I could not ground this answer in the provided documentation.",
+                                      refus=True, citation_guard=True)
                 else:
                     if content.startswith(("```python\n", "```\n")) and content.endswith("```"):
                         content = content.split("\n", 1)[1][:-3].strip()

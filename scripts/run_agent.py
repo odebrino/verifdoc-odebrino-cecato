@@ -31,7 +31,7 @@ def run_trial(tools, text, trial, step_limit):
     trace = []
     code = ""
     stop = "limit"
-    options = dict(num_ctx=3072, num_predict=256, temperature=0.0, seed=1000+trial)
+    options = dict(num_ctx=2048, num_predict=256, temperature=0.0, seed=1000+trial)
     start = time.monotonic()
     for step in range(step_limit):
         final = step == step_limit-1
