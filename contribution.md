@@ -15,6 +15,8 @@ Draft for Rafael’s review and signature. His assigned role is A.
 
 Rafael personally reviewed and confirmed the 100 answer correctness judgments, covering the same 20 questions in each of five configurations. See `resultats/generation.jsonl` and `resultats/tableaux/generation-evidence.tex`.
 
+Rafael cross-reviewed Q01–Q20 and the statements for T09–T15 and manually reviewed all 30 held-out format examples. See `data/questions.jsonl`, `data/taches.jsonl` and `data/lora/test.jsonl`.
+
 Hidden assertion authorship and reciprocal sign-off are pending.
 
 ## Felipe Cecato
@@ -25,7 +27,8 @@ The contribution record remains open for both signatures.
 | --- | --- |
 | Added and revised Q01–Q20. | `data/drafts/questions-felipe.jsonl` · `bc289c3`, `a7c2b1d` |
 | Prepared the perplexity scorer, 24 API-name pairs, and scoring samples. | `scripts/score_perplexity.py`, `data/paires_api.jsonl`, `data/ppl/` · `6e8cc54` |
+| Wrote the statements for T09–T15, as confirmed by their cross-reviewer. | `data/taches.jsonl` |
 
 ## Final integration
 
-The final integration branch contains the evaluation bank, model measurements, bounded agent, isolated replay and report pipeline. The history preserves the original commits and records each change under its actual repository identity. Reciprocal question and task review and manual format-example review are pending.
+The final integration branch contains the evaluation bank, model measurements, bounded agent, isolated replay and report pipeline. Felipe's reciprocal reviews, the confirmation of assertion authorship and both contribution signatures are pending.

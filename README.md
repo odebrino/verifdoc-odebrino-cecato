@@ -80,7 +80,7 @@ python scripts/replay_course.py --results resultats/coding-budget/one-shot-320.j
 latexmk -pdf -halt-on-error -cd rapport/rapport.tex
 ```
 
-The fast command runs offline and generates `resultats/tableaux/` and `resultats/figures/` from recorded results. The replay uses the supplied evaluator in a disposable, offline Linux namespace from the system-based environment. The first replay regenerates the English table for the 225 original model trials. The other two replay the separate 75-trial output-budget conditions. The separate `resultats/assertion-controls.json` contains recorded reference and empty-function verdicts.
+The fast command runs offline and generates `resultats/tableaux/` and `resultats/figures/` from recorded results. The replay uses the supplied evaluator in a disposable, offline Linux namespace from the system-based environment. The first replay regenerates the English table for the 225 original model trials. The other two replay the separate 75-trial output-budget conditions. To repeat the remaining verdict checks recorded in `resultats/assertion-regression.json`, pass `--results resultats/decoding.jsonl` for the CPU decoding set and `--results resultats/quantization.jsonl` for the paired quantization set. The separate `resultats/assertion-controls.json` contains recorded reference and empty-function verdicts.
 
 For submission verification, run `python verifier_depot.py .` in a Git clone checked out at the final tag. Use `git rev-parse HEAD` to identify the checked revision and read the complete checker output. The archive is a source snapshot. It lacks Git history, tags and activity records. The official checker can exit successfully with findings.
 

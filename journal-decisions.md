@@ -99,3 +99,7 @@ Q01 in all four retrieval conditions and Q37 at five passages have a refusal fla
 ## 2026-12-12 · Test the one-shot coding output cap
 
 The frozen Qwen3 4B Instruct Q4 run reached 256 tokens on 40 of 75 candidates. Several ended before returning a value. A 320-token cap fits every saved prompt under the same 2,048-token context. Keep the digest, request messages, seeds, parser and assertions unchanged. The replay increased passes from 10 to 22 and reduced length stops from 40 to 23. `resultats/coding-budget/` contains both trial sets and their protocol. The 1.7B baseline and its separate agent result remain in `resultats/taches.jsonl`.
+
+## 2026-12-13 · Check output contracts and apply confirmed reciprocal reviews
+
+T07 now verifies the list of tuple pairs. T10 verifies tuple type and length in both cases. T14 verifies the nested result types and checks the covariance of a singleton. Eight controls that passed the earlier suites failed the stricter checks. All 15 references still passed and all 15 empty implementations still failed. The isolated replays matched every stored verdict across 705 saved trials. The question and task annotations record the confirmed reviews for Q01–Q20 and T09–T15, with zero changes to their statement text or answer annotations.
