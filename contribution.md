@@ -4,7 +4,9 @@ Each member maintains and signs their own entry. At each milestone, record the w
 
 ## Rafael Ode Brino
 
-Draft for Rafael’s review and signature. His assigned role is A.
+Member A.
+
+Work packages covered the calibration example, corpus preparation, benchmark drafts, and tokenizer measurements.
 
 | Work recorded on the project branch | Evidence |
 |---|---|
@@ -17,18 +19,39 @@ Rafael personally reviewed and confirmed the 100 answer correctness judgments, c
 
 Rafael cross-reviewed Q01–Q20 and the statements for T09–T15 and manually reviewed all 30 held-out format examples. See `data/questions.jsonl`, `data/taches.jsonl` and `data/lora/test.jsonl`.
 
-Hidden assertion authorship and reciprocal sign-off are pending.
+Journal decision. Rafael chose uncertainties 3.2.3 and the common-calibration example because the covariance matrix gives a direct check on the propagated standard deviation. See the 3 December library-choice entry in `journal-decisions.md`.
+
+Rafael took responsibility for the final assertion suites for T01–T08 and cross-reviewed the suites for T09–T15.
+
+I would check the required return types before the first coding evaluation so that numerically correct outputs in the wrong container fail immediately.
+
+My estimated share of the total work is **60%**.
+
+**Signed by Rafael Ode Brino on 13 December 2026.**
 
 ## Felipe Cecato
 
-The contribution record remains open for both signatures.
+Member B.
+
+Work packages covered question drafting and perplexity evaluation, including the API-name comparisons.
 
 | Work recorded in the reviewed question branch | Evidence |
 | --- | --- |
 | Added and revised Q01–Q20. | `data/drafts/questions-felipe.jsonl` · `bc289c3`, `a7c2b1d` |
 | Prepared the perplexity scorer, 24 API-name pairs, and scoring samples. | `scripts/score_perplexity.py`, `data/paires_api.jsonl`, `data/ppl/` · `6e8cc54` |
 | Wrote the statements for T09–T15, as confirmed by their cross-reviewer. | `data/taches.jsonl` |
+| Cross-reviewed Q21–Q40 and the statements for T01–T08. | `data/questions.jsonl`, `data/taches.jsonl` |
+
+Journal decision. Felipe set a target of at least 5,000 predicted tokens per perplexity category to meet the evaluation's minimum sample size. See the 12 December Lot 2 scoring-design entry in `journal-decisions.md`.
+
+Felipe took responsibility for the final assertion suites for T09–T15 and cross-reviewed the suites for T01–T08.
+
+I would record question provenance and cross-review decisions as each batch is completed, while the evidence is easy to trace.
+
+My estimated share of the total work is **40%**.
+
+**Signed by Felipe Cecato on 13 December 2026.**
 
 ## Final integration
 
-The final integration branch contains the evaluation bank, model measurements, bounded agent, isolated replay and report pipeline. Felipe's reciprocal reviews, the confirmation of assertion authorship and both contribution signatures are pending.
+The final integration branch contains the evaluation bank, model measurements, bounded agent, isolated replay and report pipeline. All question and task-statement reciprocal reviews are recorded. The members confirmed reciprocal review of the final assertion suites and agreed on the estimated division of work above.
