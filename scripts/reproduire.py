@@ -87,8 +87,10 @@ def main():
             parser.error("--complet requires a new or empty output directory")
         complete(args, output)
     else:
+        output = (args.output or ROOT / "resultats").resolve()
         run("check_benchmarks.py")
-        run("reproduce_tables.py", "--output", (args.output or ROOT / "resultats").resolve())
+        run("reproduce_tables.py", "--output", output)
+        run("reproduce_grade_follow_up.py", "--output", output)
 
 
 if __name__ == "__main__":

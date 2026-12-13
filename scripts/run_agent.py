@@ -34,17 +34,17 @@ def extract_code(text):
     return candidate if any(isinstance(node, ast.FunctionDef) for node in tree.body) else ""
 
 
-def run_trial(tools, text, trial, step_limit):
+def run_trial(tools, text, trial, step_limit, *, model=MODEL, output_tokens=256):
     messages = [{"role": "system", "content": PROMPT}, {"role": "user", "content": text}]
     trace = []
     code = ""
     stop = "limit"
     force_final = False
-    options = dict(num_ctx=2048, num_predict=256, temperature=0.0, seed=1000+trial)
+    options = dict(num_ctx=2048, num_predict=output_tokens, temperature=0.0, seed=1000+trial)
     start = time.monotonic()
     for step in range(step_limit):
         final = force_final or step == step_limit-1
-        request = dict(model=MODEL, stream=False, think=False, messages=messages, options=options)
+        request = dict(model=model, stream=False, think=False, messages=messages, options=options)
         if final:
             request["format"] = CODE_SCHEMA
             request["messages"] = messages + [{"role": "user", "content":

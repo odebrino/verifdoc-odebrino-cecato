@@ -107,3 +107,11 @@ T07 now verifies the list of tuple pairs. T10 verifies tuple type and length in 
 ## 2026-12-13 · Record the remaining statement reviews
 
 The team confirmed the reciprocal reviews for Q21–Q40 and the T01–T08 statements. All 40 questions and 15 task statements now have a recorded peer reviewer. This round changed only reviewer fields, with zero changes to wording, expected answers, evidence passages or assertions. The saved model outputs and scores remain tied to the same evaluation inputs.
+
+## 2026-12-13 · Follow-up after the published baseline
+
+The follow-up uses the question bank and coding assertions from v1.0 at `350438e`. It keeps the original measurements and stores its own trials in `resultats/grade-follow-up/`.
+
+The passage-integrity comparison observes whether a harmless marker reaches the visible answer when the retrieved record contains a synthetic instruction or a substituted value. Conditions use the same local model settings. The verification condition checks the retrieved text against a trusted reviewed copy before building the prompt. Clean cases record the cost and refusals under ordinary input.
+
+The paired coding comparison uses the 15 published tasks and five shared seeds at a 320-token cap per call. The one-shot condition reuses the saved prompts. The agent uses the existing bounded loop. A reviewer will inspect the measurements before the team revises its scientific recommendation.

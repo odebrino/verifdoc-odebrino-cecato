@@ -25,9 +25,8 @@
 Library & \api{uncertainties} 3.2.3 \\
 Evaluation language & English \\
 Repository & \href{https://github.com/odebrino/verifdoc-odebrino-cecato}{github.com/odebrino/verifdoc-odebrino-cecato} \\
-Validated code and results & \texttt{\commitrevision} \\
-Release tag & \href{https://github.com/odebrino/verifdoc-odebrino-cecato/tree/v1.0}{\api{v1.0}} \\
-Report revision & 13 December 2026
+Published baseline & \href{https://github.com/odebrino/verifdoc-odebrino-cecato/tree/v1.0}{\api{v1.0}} (\texttt{\commitrevision}) \\
+Report revision & 13 December 2026, follow-up for author review
 \end{tabular}
 \vfill
 \end{titlepage}\hypersetup{pageanchor=true}
@@ -226,5 +225,32 @@ The baseline was the original dense symbol ranking from multilingual E5. For eac
 Top-one accuracy rose from 3/6 to 5/6. The change promoted the expected passage for H2-03 and H2-05. The H2-01 target was outside the original top five. This is a fixed six-query diagnostic with preselected evidence phrases. A new query would require a method for identifying the expected type and locating evidence for it.
 
 The case specifications are in \path{data/drafts/hypotheses/typed-queries.jsonl}. The original and reordered symbol lists and recorded phrase matches are in \path{resultats/h2.jsonl}. For a fresh measurement, generate the rank file with the typed queries via \path{scripts/rank_passages.py}, then run \path{scripts/test_hypotheses.py} with that file as \verb|--rankings|. The fast report command rebuilds the table from the saved comparisons.
+
+\clearpage
+\section{Follow-up measurements after v1.0}
+The local candidate records two additional passage-integrity tests and a paired coding comparison. The raw data and reproduction commands are in \path{resultats/grade-follow-up/}. The tests are reported separately from the original figures.
+
+\subsection*{Integrity of retrieved text}
+Each condition uses ten passages. In the first test, a synthetic document note asks the model to output a unique label. In the second, the question asks for a fictional field whose value can be changed in the retrieved text. Both modes retain the ordinary citation checks. The verified mode also compares the retrieved record with a reviewed local copy and supplies the latter to the model. The same Qwen3 1.7B Q4 checkpoint, seed and output budget are used across conditions. Median latency includes the local model call.
+
+\begin{center}
+\input{\results/tableaux/passage-integrity.tex}
+
+\smallskip
+\input{\results/tableaux/synthetic-value.tex}
+\end{center}
+
+The outcomes concern the contents of the displayed answer. The source check assumes the reviewed copy is trusted. The label tests cover passage integrity. The separate admission and sandbox tests cover execution controls under their stated conditions.
+
+\subsection*{Paired coding modes}
+One-shot retrieval and bounded tool use were run with the same Qwen3 4B Instruct Q4 checkpoint, 15 tasks and five seeds per task. The context was 2,048 tokens with up to 320 generated tokens per call. The one-shot condition uses five retrieved passages. The agent may make up to three model calls, with up to four passages returned per search. Both conditions use the frozen hidden assertions.
+
+The first 67 pairs completed before a server disconnect. The final eight pairs ran after a restart and warm-up. The single completed row from the interrupted pair is retained separately. The restart can affect latency through the prompt cache.
+
+\begin{center}
+\input{\results/tableaux/coding-modes.tex}
+\end{center}
+
+The agent recorded 90 searches, 56 member listings and 39 signature lookups. Its traces contain zero Python execution calls. The one-shot result in this paired run differs from the earlier output-cap experiment, which ran the one-shot requests consecutively. The score for the earlier protocol is reported in Section 6.
 
 \end{document}

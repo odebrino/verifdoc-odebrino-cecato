@@ -133,6 +133,10 @@ python scripts/review_generation.py /path/to/private/approved-review.csv \
 
 The importer verifies the frozen questions, answers and supplied passages and transfers only the approved correctness labels. See the [final report](rapport/rapport.pdf) and the [two-page project plan](plan/livrable-1-plan.pdf).
 
+## Follow-up measurements
+
+The December 13 follow-up contains a paired coding comparison and two controlled tests of documentation integrity. The protocols, replay commands and raw results are under [grade-follow-up](resultats/grade-follow-up/README.md). The fast reproduction command also rebuilds these tables.
+
 ## Materials and license
 
 The original code is MIT. The library documentation is distributed under its upstream license, included in `data/`. [Sources and counts](data/SOURCES.md) identifies the extracted and original material. The supplied course utilities retain their original notices.
