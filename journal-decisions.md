@@ -103,3 +103,7 @@ The frozen Qwen3 4B Instruct Q4 run reached 256 tokens on 40 of 75 candidates. S
 ## 2026-12-13 · Check output contracts and apply confirmed reciprocal reviews
 
 T07 now verifies the list of tuple pairs. T10 verifies tuple type and length in both cases. T14 verifies the nested result types and checks the covariance of a singleton. Eight controls that passed the earlier suites failed the stricter checks. All 15 references still passed and all 15 empty implementations still failed. The isolated replays matched every stored verdict across 705 saved trials. The question and task annotations record the confirmed reviews for Q01–Q20 and T09–T15, with zero changes to their statement text or answer annotations.
+
+## 2026-12-13 · Record the remaining statement reviews
+
+The team confirmed the reciprocal reviews for Q21–Q40 and the T01–T08 statements. All 40 questions and 15 task statements now have a recorded peer reviewer. This round changed only reviewer fields, with zero changes to wording, expected answers, evidence passages or assertions. The saved model outputs and scores remain tied to the same evaluation inputs.
