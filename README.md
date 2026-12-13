@@ -139,4 +139,4 @@ The December 13 follow-up contains a paired coding comparison and two controlled
 
 ## Materials and license
 
-The original code is MIT. The library documentation is distributed under its upstream license, included in `data/`. [Sources and counts](data/SOURCES.md) identifies the extracted and original material. The supplied course utilities retain their original notices.
+The original code is MIT. The library documentation is distributed under its upstream license, included in `data/`. [Sources and counts](data/SOURCES.md) identifies the extracted and original material. The supplied course utilities retain their original notices. 
