@@ -32,7 +32,7 @@ Report revision & 13 December 2026, follow-up for author review
 \end{titlepage}\hypersetup{pageanchor=true}
 
 \section{Summary}
-VérifDoc retrieves API documentation, answers with passage identifiers and offers a bounded coding agent for \api{uncertainties}. Its shared-calibration example gives a standard deviation of 0.283 m for the difference between two readings, versus 0.762 m under an independence assumption. On the same 20 human-graded questions, one-passage retrieval answered 13 correctly and the plain model answered three. The baseline agent passed 0 of 75 coding trials. In a separate 4B one-shot comparison, raising the generation cap from 256 to 320 tokens increased passes from 10 to 22 out of 75.
+VérifDoc retrieves API documentation, answers with passage identifiers and offers a bounded coding agent for \api{uncertainties}. Its shared-calibration example gives a standard deviation of 0.283 m for the difference between two readings, versus 0.762 m under an independence assumption. On the same 20 human-graded questions, one-passage retrieval answered 13 correctly and the plain model answered three. In the paired 4B coding comparison, one-shot retrieval passed 9 of 75 trials and the agent passed 8 of 75.
 
 For interactive documentation lookup, use symbol-based hybrid ranking with one passage by default and expose its citation. Retain the sandbox, inspect code and verify that it passes task-specific assertions before accepting it. The paired coding and passage-count measurements below qualify those recommendations.
 
@@ -159,6 +159,9 @@ With \path{qwen3:4b-instruct-2507-q4_K_M}, 40 of 75 one-shot replies reached the
 
 The longer cap yielded more complete replies and passes on three additional tasks. In T03 trial 2 (seed 1002), the 256-token reply ended inside a list comprehension and the incomplete program was blocked. The 320-token reply reached its return statement and passed the task suite. The 22 passing trials came from five tasks, with all five trials passing on two tasks. These scores apply to the larger instruction checkpoint under one-shot retrieval. A cold spot-check on T03 produced different candidates with the same requests. Repeat the full request order when comparing the runs.
 
+\subsection*{Paired 4B coding comparison}
+At 320 tokens per model call, one-shot retrieval passed 9 of 75 trials across two tasks, and the agent passed 8 of 75 across three tasks. On the 75 task--seed pairs, both modes passed once, only one-shot passed eight times, and only the agent passed seven times. The course replay agreed with all 150 verdicts. The agent looked up documentation, members and signatures, and made zero Python execution calls. This run measures coding with API inspection. Appendix~\ref{sec:follow-up} gives the protocol and timing results.
+
 \clearpage
 \subsection*{Threat model}
 \textbf{System and assets.} A workstation operator runs a local model against a fixed documentation corpus and can ask the agent to execute a short Python example. Protect the operator's files and credentials, keep compute and the execution service available, preserve the benchmark's assertions and verdicts, and keep each displayed citation tied to the actual passages shown to the model. The report's scoring process holds hidden assertions separately from inference. The operator reviews generated candidates before adopting them.
@@ -192,7 +195,9 @@ Each annotated failure below identifies trial one at temperature zero in \api{re
 Three further observations concern retrieval and evaluation. Q21 initially produced an incorrect parameter name in the plain setting and a correct name with an explicitly provided passage. The first passage-assisted pilot still refused because its free-text answer omitted the requested citation. The saved first-gate observations include that refusal. H2-01 missed the intended constructor in the dense top five, so reordering alone could not recover it. The comparison depends on explicit type evidence preserved across docstring line breaks. H3's public-example selection did not improve the number of hidden-test passes on the five fixed candidate groups, consistent with the very weak unguided decoding baseline.
 
 \section{Recommendation and limitations}
-For lookup, use symbol chunking and hybrid rank fusion with a short passage list, expose the source IDs and ask the model to abstain when it cannot ground an answer. The encoder can run on CPU and generation can use the local RTX 4060 GPU. The measured Q4 allocation and local timings make it the natural starting point on this laptop. For code, the 1.7B one-shot baseline passed five trials on one task. The 4B one-shot follow-up with 320 tokens passed 22 trials across five tasks. Use generated code as a reviewable draft and verify its assertions and covariance assumptions.
+For lookup, use symbol chunking and hybrid rank fusion with a short passage list, expose the source IDs and ask the model to abstain when it cannot ground an answer. The encoder can run on CPU and generation can use the local RTX 4060 GPU. The measured Q4 allocation and local timings make it the natural starting point on this laptop.
+
+For code, start with one-shot retrieval for a direct draft and use the bounded agent when the task benefits from inspecting API signatures or module members. In the paired 4B run the difference was one successful trial, and each mode passed trials the other missed. The earlier 22-of-75 one-shot result came from a separate request sequence in the output-cap experiment. The paired run provides the direct comparison between modes. Since the agent issued zero Python execution calls in that run, independently replay task-specific assertions in the sandbox and review the covariance assumptions before accepting code from either mode.
 
 The dataset covers one library version and one measurement domain. Answer accuracy is measured on a fixed stratified sample with one reviewer. The final assertion suites received reciprocal review. Stronger code models, a targeted coverage audit for negative questions, and a broader controlled safety study would change the scope of the evaluation.
 
@@ -228,6 +233,7 @@ The case specifications are in \path{data/drafts/hypotheses/typed-queries.jsonl}
 
 \clearpage
 \section{Follow-up measurements after v1.0}
+\label{sec:follow-up}
 The local candidate records two additional passage-integrity tests and a paired coding comparison. The raw data and reproduction commands are in \path{resultats/grade-follow-up/}. The tests are reported separately from the original figures.
 
 \subsection*{Integrity of retrieved text}
