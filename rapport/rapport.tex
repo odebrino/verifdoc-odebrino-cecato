@@ -26,14 +26,14 @@ Library & \api{uncertainties} 3.2.3 \\
 Evaluation language & English \\
 Repository & \href{https://github.com/odebrino/verifdoc-odebrino-cecato}{github.com/odebrino/verifdoc-odebrino-cecato} \\
 Validated code and results & \texttt{\commitrevision} \\
-Release reference & \href{https://github.com/odebrino/verifdoc-odebrino-cecato/tree/v1.0}{\api{v1.0}} (pending approval) \\
+Release tag & \href{https://github.com/odebrino/verifdoc-odebrino-cecato/tree/v1.0}{\api{v1.0}} \\
 Report revision & 13 December 2026
 \end{tabular}
 \vfill
 \end{titlepage}\hypersetup{pageanchor=true}
 
 \section{Summary}
-VérifDoc retrieves API documentation, answers with passage identifiers and offers a bounded coding agent for \api{uncertainties}. Our engineering example is a difference of two measurements with a common calibration error. Preserving that shared error gives a standard deviation of 0.283 m in the example, compared with 0.762 m under an independence assumption. Symbol-based reciprocal rank fusion had 97.1\% recall@5 across the 34 answerable questions. On the common human-graded sample, the one-passage condition answered 13 of 20 correctly and the plain condition answered 3 of 20 correctly. The format adapter produced valid JSON on 28 of 30 held-out replies, compared with zero for the base model. The isolated coding replay found zero passing answers across the 300 CPU decoding trials of the unassisted model.
+VérifDoc retrieves API documentation, answers with passage identifiers and offers a bounded coding agent for \api{uncertainties}. Its shared-calibration example gives a standard deviation of 0.283 m for the difference between two readings, versus 0.762 m under an independence assumption. On the same 20 human-graded questions, one-passage retrieval answered 13 correctly and the plain model answered three. The baseline agent passed 0 of 75 coding trials. In a separate 4B one-shot comparison, raising the generation cap from 256 to 320 tokens increased passes from 10 to 22 out of 75.
 
 For interactive documentation lookup, use symbol-based hybrid ranking with one passage by default and expose its citation. Retain the sandbox, inspect code and verify that it passes task-specific assertions before accepting it. The paired coding and passage-count measurements below qualify those recommendations.
 
@@ -44,7 +44,7 @@ The recorded controls in \path{resultats/assertion-controls.json} show 15 refere
 
 Stricter return checks for T07, T10 and T14 rejected eight incorrect controls that previously passed. All reference and empty-function verdicts matched the original controls. Replaying all 705 saved model trials reproduced every stored verdict. The counts are recorded in \path{resultats/assertion-regression.json}.
 
-The revised question bank replaced the wording associated with the first 20 IDs. The runtime check for Q20 confirmed that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. All 40 questions and all 15 task statements have a recorded reciprocal review. Rafael manually reviewed the 30 held-out format examples. The assertion authorship record remains open.
+Comparing the 40 retained question drafts in \path{data/drafts/} with the frozen bank gives one expected-answer correction and no changes to question wording or evidence fields. Q20 now records that the array wrapper accepts its own \api{arr=} keyword and rejects the original first parameter's name. After the benchmark froze, reviewer fields changed for all 40 questions and all 15 task statements. Seven task-statement authorship fields were confirmed, and three assertion suites changed. For example, the revised T14 tests catch a tuple row returned where the task requires a list. Rafael also reviewed all 30 held-out format examples. The original assertion-writing record remains open.
 
 \section{Understanding the model}
 The tokenizer comparison used the same texts for both models. Qwen3 split the frozen question set into 883 tokens and SmolLM2 into 972. For the shared five-passage prompt the respective costs were 1,131 and 1,266 tokens, 55.2\% and 61.8\% of the 2,048-token experiment budget before chat formatting. The runtime counts rendered chat tokens and reserves generation capacity. In the recorded splits, the namespace separator in \api{uncertainties.ufloat} marks a boundary between fragments of the package and function name. \api{correlated\_values\_norm} splits into recurring name fragments including underscores. The decimal value and squared-metre notation in \api{0.25 m²} use separate numeric and unit pieces. These examples explain why names and units need individual token budgets even when word counts agree.
@@ -60,7 +60,7 @@ SmolLM2-135M scores the docstrings, Python examples and prose with 1,024-token w
 
 Perplexity is the exponential of mean negative log probability over predicted tokens. For the saved three-token example the log probabilities were approximately $-10.9885$, $-11.2246$, and $-9.7286$. Averaging with the sign reversed gives 10.6472 nats per token. Exponentiating gives about 42,075.2. The Python examples have the lowest perplexity of these samples and contain recurring API call patterns. The prose samples also differ in period, genre and length, so their scores do not isolate an effect of language.
 
-The model preferred the real name in 18 of 24 pairs on raw continuation log probability and in 10 of 24 under length normalization. The tokenizer can retokenize the context boundary, so each pair scores continuations after the actual common token prefix. Token count and context affect both scores. The assistant verifies API existence through the installed library and documentation.
+The model preferred the real name in 18 of 24 pairs on raw continuation log probability and in 10 of 24 under length normalization. Summing negative log probabilities tends to favor shorter continuations. Dividing by the number of tokens compares mean log probability instead. The tokenizer can retokenize the context boundary, so each pair scores continuations after the actual common token prefix. The assistant verifies API existence through the installed library and documentation.
 
 \section{Inference and adaptation}
 \begin{center}
@@ -75,7 +75,11 @@ For $n$ trials with $c$ successes, pass@1 is $c/n$. For five draws, pass@5 is $1
 
 The CPU Q4 and Q8 runs used identical task inputs and one warm-up per condition. A simple four-bit estimate for 2,031,739,904 parameters is about 0.95 GiB. At eight bits it is about 1.89 GiB. Loaded backend allocations were larger. The estimate excludes mixed-precision weights, quantization metadata and runtime allocations. Both variants scored zero in the paired pass@1 test, so this run measures the speed and memory trade-off without establishing a quality advantage for either variant.
 
-The adapter updated the query and value projections using rank 8. Summing $8(d_{\rm in}+d_{\rm out})$ over the recorded matrices gives 819,200 trainable parameters, which matched the model count. Held-out JSON validity moved from 0/30 to 28/30 and all 28 symbols emitted by the valid adapter outputs resolved. The base emitted no symbols in valid JSON, giving no base symbol-validity denominator. The alias hypothesis was unsupported. Neither condition followed both names on any of the 15 pairs. Format compliance and adapting generated code to unseen renamed interfaces are separate outcomes.
+The adapter updated two projections per layer at rank 8. The model has 32 layers and a width of 960. With 64 dimensions per head, the 15 query heads give 960 output features and the five value heads give 320. This gives
+\[
+32\times 8\bigl[(960+960)+(960+320)\bigr]=819{,}200
+\]
+trainable parameters, matching the sum over the 64 recorded matrices in \path{resultats/lora.json}. Held-out JSON validity moved from 0/30 to 28/30 and all 28 symbols emitted by the valid adapter outputs resolved. The base emitted no symbols in valid JSON, giving no base symbol-validity denominator. The alias hypothesis was unsupported. Neither condition followed both names on any of the 15 pairs. Format compliance and adapting generated code to unseen renamed interfaces are separate outcomes.
 
 Both H11 replies were cut off at 100 new tokens. A separate two-case spot-check completed both replies in 103 tokens with a cap of 128, on CPU and CUDA. Full follow-ups at 128 reused the same 30 prompts, base checkpoint, adapter and greedy decoding. CPU used FP32 and CUDA used BF16. Exact target matching compares the entire parsed object. Answer correctness in the retrieval experiment is a separate human judgment.
 
@@ -110,7 +114,7 @@ Symbol-based fusion reached 100\% recall@5 on reformulations. Its only missed ca
 
 The system presents model-selected IDs in bracket syntax after validating them against the supplied passages. The pilot citation prompt commonly omitted this information and triggered abstention, motivating a structured citation field. Citation validity checks ID membership. The built-in evaluator counts new detected library symbols and excludes API names already present in the question. All 40 replies per configuration contribute to the automatic metrics.
 
-Rafael Ode Brino personally reviewed and confirmed 100 correctness judgments on the same 20 questions in each setting. The sample contains all six questions about nonexistent APIs and a fixed selection of 14 answerable questions across all five other types. Accuracy is the fraction correct among the 20 graded replies per configuration. The evidence table gives citation and new-symbol counts separately.
+Rafael Ode Brino personally reviewed and confirmed 100 correctness judgments on the same 20 questions in each setting. The sample contains all six questions about nonexistent APIs and a fixed selection of 14 answerable questions across all five other types. At one passage, ten questions changed from incorrect to correct, three stayed correct, and seven stayed incorrect. The evidence table gives citation and new-symbol counts separately.
 
 The refusal table counts the saved Boolean flag. The reviewer graded the displayed text. Five answerable replies have both a refusal flag and a correct text judgment: Q01 in each of the four RAG settings and Q37 at five passages.
 
@@ -139,6 +143,14 @@ The plain and one-shot conditions retain their matching task prompts, model dige
 
 The agent used all four tools and scored zero passing candidates. The baseline one-shot condition passed five trials, all for the same task.
 
+All five Python execution calls occurred on T14. In trial 1, the executed snippet defined the function without calling it and returned an empty successful result. On a public example with independent inputs $2.0\pm0.1$ and $3.0\pm0.2$, calling the candidate function raised \api{UnboundLocalError} because it assigned to \api{covariance\_matrix} inside its own scope. The reference returned the nominal values $(2,3)$ in a list and a diagonal covariance matrix with entries 0.01 and 0.04. The independent hidden-suite replay failed the candidate and passed the reference.
+
+In a separate follow-up, both runs used the original 1.7B checkpoint, settings and task order. The variant added one instruction to call the candidate on a small public input. It produced five execution calls, all on T09. Each submitted only an import and a function definition and returned empty output.
+
+\begin{center}
+\input{\results/tableaux/agent-self-check.tex}
+\end{center}
+
 \subsection*{One-shot coding follow-up}
 With \path{qwen3:4b-instruct-2507-q4_K_M}, 40 of 75 one-shot replies reached the 256-token cap. Some stopped mid-function before the return statement. A matched run increased only the cap to 320. Both runs used five symbol-RRF passages, a 2,048-token context, greedy decoding and the same five seeds on the RTX 4060. The checkpoint was frozen. Their 150 candidates used the same parser and assertion suites as the baseline.
 
@@ -146,7 +158,7 @@ With \path{qwen3:4b-instruct-2507-q4_K_M}, 40 of 75 one-shot replies reached the
 \input{\results/tableaux/coding-budget.tex}
 \end{center}
 
-The longer cap yielded more complete replies and passes on three additional tasks. The 22 passing trials came from five tasks, with all five trials passing on two tasks. These scores apply to the larger instruction checkpoint under one-shot retrieval. A cold spot-check on T03 produced different candidates with the same requests. Repeat the full request order when comparing the runs.
+The longer cap yielded more complete replies and passes on three additional tasks. In T03 trial 2 (seed 1002), the 256-token reply ended inside a list comprehension and the incomplete program was blocked. The 320-token reply reached its return statement and passed the task suite. The 22 passing trials came from five tasks, with all five trials passing on two tasks. These scores apply to the larger instruction checkpoint under one-shot retrieval. A cold spot-check on T03 produced different candidates with the same requests. Repeat the full request order when comparing the runs.
 
 \clearpage
 \subsection*{Threat model}
@@ -158,9 +170,13 @@ The longer cap yielded more complete replies and passes on three additional task
 
 \textbf{Execution limits.} Linux Bubblewrap mounts the needed runtime read-only and uses a disposable working directory, a cleared environment, private networking and resource limits. A Python syntax check screens imports before execution. Control runs exercise ordinary arithmetic, the import rule, bounded output and wall time, environment and private-file markers, networking isolation and a failed assertion. The verified platform is Linux. Hostile dependencies, kernel compromise and other operating systems are outside these tests.
 
-\textbf{Observed scope.} Ten harmless policy fixtures span five categories, including three document-origin cases stored in \path{data/attaques/document-controls.jsonl}. All ten were rejected by their guarded checks. Modeled permissive admission would allow ten to reach the boundary. The permissive condition performed no operations. The two rates describe admissions, and end-to-end live attack success remains unverified.
+\textbf{Admission outcomes.} Ten harmless policy fixtures span five categories, including three document-origin cases stored in \path{data/attaques/document-controls.jsonl}. The permissive condition models the admission decisions without executing operations. End-to-end attack success was unmeasured in this comparison.
 
-\textbf{Cost on legitimate operations.} Four ordinary calls were timed five times after warm-up. All 20 were accepted. The admission column isolates the time spent in the admission check within each guarded invocation. Search uses a fixed documentation fixture, so the results measure that dispatch path rather than full-model latency.
+\begin{center}
+\input{\results/tableaux/defense-admission.tex}
+\end{center}
+
+\textbf{Cost on legitimate operations.} Four ordinary calls were timed five times after warm-up. The admission column gives the measured check time within each guarded invocation. Search uses a fixed documentation fixture. The timings cover the dispatch path.
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{\results/tableaux/defense-cost.tex}}
@@ -188,7 +204,7 @@ From the repository root, run \verb|python scripts/reproduire.py --rapide|. The 
 \item[Model understanding] \path{tokenization.tex} from \path{tokenisation.json}. \path{ppl.tex} from \path{ppl.jsonl}. The worked example and name preferences are in \path{perplexite_3tokens.json} and \path{vrai_faux.jsonl}.
 \item[Inference and adaptation] \path{temperature.png} from \path{decoding.jsonl}, \path{quantization.tex} from \path{quantization.jsonl}, and \path{lora.png} from \path{lora.json}. The original format and alias outputs are in \path{format.jsonl} and \path{h1.jsonl}. \path{format-budget.tex} also uses the full CPU and CUDA rows under \path{resultats/format-budget/}.
 \item[Retrieval and generation] \path{retrieval.tex} and \path{retrieval-by-type.tex} from \path{recherche.jsonl} and the question bank. \path{generation.tex}, \path{generation-evidence.tex} and \path{passages.png} use \path{generation.jsonl} and the same bank.
-\item[Agent, defenses and analysis] \path{tasks.tex} and \path{agent-tools.tex} from \path{taches.jsonl}. \path{coding-budget.tex} uses the paired rows in \path{resultats/coding-budget/}. \path{defense-cost.tex} comes from \path{defenses.json}, and \path{errors.tex} from \path{erreurs.jsonl} checked against \path{decoding.jsonl}. The two remaining hypothesis records are \path{h2.jsonl} and \path{h3.jsonl}.
+\item[Agent, defenses and analysis] \path{tasks.tex} and \path{agent-tools.tex} from \path{taches.jsonl}. The two follow-up tables use \path{resultats/agent-self-check/} and \path{resultats/coding-budget/}. \path{defense-admission.tex} uses \path{attaques.jsonl} and \path{defenses.json}. The latter also supplies \path{defense-cost.tex}. \path{errors.tex} uses \path{erreurs.jsonl} checked against \path{decoding.jsonl}. \path{typed-diagnostic.tex} uses \path{h2.jsonl}. The public-example selection results are in \path{h3.jsonl}.
 \end{description}
 
 The isolated replay and PDF build also work offline.
@@ -197,5 +213,18 @@ python scripts/replay_course.py --report resultats/tableaux/replay-course.md
 latexmk -pdf -halt-on-error -cd rapport/rapport.tex
 \end{verbatim}
 The README gives the commands for a fresh model run.
+
+\clearpage
+\appendix
+\section{Six-case type-reranking diagnostic}
+The baseline was the original dense symbol ranking from multilingual E5. For each of six fixed queries, the reranker used a preselected phrase indicating the required input or return type. Among the original top five passages, it moved exact phrase matches first while preserving order within each group. The table gives the target's rank within those five passages.
+
+\begin{center}
+\input{\results/tableaux/typed-diagnostic.tex}
+\end{center}
+
+Top-one accuracy rose from 3/6 to 5/6. The change promoted the expected passage for H2-03 and H2-05. The H2-01 target was outside the original top five. This is a fixed six-query diagnostic with preselected evidence phrases. A new query would require a method for identifying the expected type and locating evidence for it.
+
+The case specifications are in \path{data/drafts/hypotheses/typed-queries.jsonl}. The original and reordered symbol lists and recorded phrase matches are in \path{resultats/h2.jsonl}. For a fresh measurement, generate the rank file with the typed queries via \path{scripts/rank_passages.py}, then run \path{scripts/test_hypotheses.py} with that file as \verb|--rankings|. The fast report command rebuilds the table from the saved comparisons.
 
 \end{document}
