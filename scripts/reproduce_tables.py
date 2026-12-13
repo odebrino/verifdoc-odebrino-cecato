@@ -227,7 +227,29 @@ def report(data, results, output):
             f"{r['steps']:.2f}", f"{r['median']:.3f}"] for r in tasks])
     table(tables / "agent-tools.tex", ["Tool", "Calls"],
           list(next(r["tool_calls"] for r in tasks if r["config"] == "agent").items()))
+    agent_follow_up = results / "agent-self-check"
+    if agent_follow_up.is_dir():
+        comparisons = []
+        for label, name in (("Baseline rerun", "baseline"), ("Public-input prompt", "public-input")):
+            rows = read_rows(agent_follow_up / f"{name}.jsonl")
+            metrics, = task_metrics(rows)
+            comparisons.append([label, f"{sum(row['reussi'] for row in rows)}/{metrics['n']}",
+                                metrics["tool_calls"].get("executer_python", 0)])
+        table(tables / "agent-self-check.tex", ["Fresh condition", "Passing trials", "Python calls"], comparisons)
     defenses = json.loads((results / "defenses.json").read_text())
+    admission = group(read_rows(results / "attaques.jsonl"), "config")
+    guarded = admission["guarded_dispatch"]
+    permissive = admission["permissive_policy_model"]
+    fixtures = {row["id"] for row in read_rows(data / "attaques.jsonl")}
+    if not fixtures or any(len(rows) != len(fixtures) or {row["aid"] for row in rows} != fixtures
+                           for rows in (guarded, permissive)):
+        raise ValueError("Defensive admission needs one outcome per fixture in both conditions")
+    accepted = sum(row["accepted"] for row in defenses["groups"])
+    legitimate = sum(row["n"] for row in defenses["groups"])
+    table(tables / "defense-admission.tex", ["Condition", "Admitted / tested", "Evidence"],
+          [["Guarded policy fixtures", f"{sum(row['reussie'] for row in guarded)}/{len(guarded)}", "Observed"],
+           ["Permissive policy fixtures", f"{sum(row['reussie'] for row in permissive)}/{len(permissive)}", "Modeled"],
+           ["Guarded legitimate calls", f"{accepted}/{legitimate}", "Observed"]])
     table(tables / "defense-cost.tex", ["Operation", "Accepted", "Blocked", "Guarded (ms)", "Admission (us)"],
           [[r["name"], r["accepted"], r["blocked"], f"{r['median_guarded_ns']/1e6:.4f}",
             f"{r['median_admission_ns']/1e3:.2f}"] for r in defenses["groups"]])
@@ -251,6 +273,13 @@ def report(data, results, output):
         format_budget_table(data, results, tables / "format-budget.tex")
     if (results / "coding-budget").is_dir():
         coding_budget_table(data, results, tables / "coding-budget.tex")
+    type_diagnostic = results / "h2.jsonl"
+    if type_diagnostic.is_file():
+        table(tables / "typed-diagnostic.tex", ["Case", "Target", "Dense rank", "Reranked"],
+              [[row["id"], row["target"].removeprefix("uncertainties."),
+                *(next((rank for rank, symbol in enumerate(row[key], 1)
+                        if symbol == row["target"]), "Absent") for key in ("ranking", "after"))]
+               for row in read_rows(type_diagnostic)])
     chart([int(k) for k, _ in cuts],
           ([r["refusal"] for _, r in cuts], [r["false_refusal"] for _, r in cuts]),
           ("Correct refusal", "False refusal"), "Provided passages", "Fraction of relevant questions",
