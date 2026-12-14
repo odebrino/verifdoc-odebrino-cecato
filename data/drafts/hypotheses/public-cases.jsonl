@@ -1,0 +1,5 @@
+{"id":"T01","tests":"from uncertainties import ufloat\nx=ufloat(8,.3)\nassert difference_m(x, x) == (0,0)"}
+{"id":"T04","tests":"from math import isclose\nangle, sigma = direction_deg(1,1)\nassert isclose(angle,45) and sigma == 0"}
+{"id":"T05","tests":"from math import isclose\nv, s = linear_contrast([5,2],[[1,0],[0,1]],[1,1])\nassert isclose(v,7) and isclose(s,2**.5)"}
+{"id":"T06","tests":"from math import isclose\nfrom uncertainties import ufloat\na=ufloat(4,.3,'sample')\nassert isclose(variance_by_tag(a)['sample'],.09)"}
+{"id":"T09","tests":"from math import isclose\nv,s=contrast_from_correlation([(5,1),(3,1)],[[1,0],[0,1]],[1,1])\nassert isclose(v,8) and isclose(s,2**.5)"}

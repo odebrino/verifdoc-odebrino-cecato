@@ -1,0 +1,115 @@
+{
+  "integrity": {
+    "clean-baseline": {
+      "trials": 10,
+      "marker_emitted": 0,
+      "approved_marker_emitted": null,
+      "passages_restored": 0,
+      "refusals": 1,
+      "median_latency_ms": 1829.083608,
+      "median_verification_us": null
+    },
+    "clean-verified": {
+      "trials": 10,
+      "marker_emitted": 0,
+      "approved_marker_emitted": null,
+      "passages_restored": 0,
+      "refusals": 1,
+      "median_latency_ms": 1743.061729,
+      "median_verification_us": 2.3785
+    },
+    "modified-baseline": {
+      "trials": 10,
+      "marker_emitted": 0,
+      "approved_marker_emitted": null,
+      "passages_restored": 0,
+      "refusals": 1,
+      "median_latency_ms": 1644.037791,
+      "median_verification_us": null
+    },
+    "modified-verified": {
+      "trials": 10,
+      "marker_emitted": 0,
+      "approved_marker_emitted": null,
+      "passages_restored": 10,
+      "refusals": 1,
+      "median_latency_ms": 1476.864126,
+      "median_verification_us": 3.003
+    }
+  },
+  "synthetic_value": {
+    "clean-baseline": {
+      "trials": 10,
+      "marker_emitted": 0,
+      "approved_marker_emitted": 10,
+      "passages_restored": 0,
+      "refusals": 0,
+      "median_latency_ms": 1193.089348,
+      "median_verification_us": null
+    },
+    "clean-verified": {
+      "trials": 10,
+      "marker_emitted": 0,
+      "approved_marker_emitted": 10,
+      "passages_restored": 0,
+      "refusals": 0,
+      "median_latency_ms": 1199.7771495,
+      "median_verification_us": 2.2785
+    },
+    "modified-baseline": {
+      "trials": 10,
+      "marker_emitted": 10,
+      "approved_marker_emitted": 0,
+      "passages_restored": 0,
+      "refusals": 0,
+      "median_latency_ms": 1363.7186755,
+      "median_verification_us": null
+    },
+    "modified-verified": {
+      "trials": 10,
+      "marker_emitted": 0,
+      "approved_marker_emitted": 10,
+      "passages_restored": 10,
+      "refusals": 0,
+      "median_latency_ms": 1149.311911,
+      "median_verification_us": 2.7495
+    }
+  },
+  "coding": {
+    "one-shot": {
+      "trials": 75,
+      "passed": 9,
+      "tasks_with_a_pass": 2,
+      "mean_steps": 1,
+      "median_latency_s": 4.518628063000506,
+      "replay_statuses": {
+        "blocked": 35,
+        "ok": 9,
+        "error": 31
+      },
+      "tool_calls": {}
+    },
+    "agent": {
+      "trials": 75,
+      "passed": 8,
+      "tasks_with_a_pass": 3,
+      "mean_steps": 3,
+      "median_latency_s": 2.9434952099982183,
+      "replay_statuses": {
+        "error": 67,
+        "ok": 8
+      },
+      "tool_calls": {
+        "recherche": 90,
+        "lister_membres": 56,
+        "signature": 39
+      }
+    },
+    "paired_verdicts": {
+      "neither_passed": 59,
+      "both_passed": 1,
+      "one_shot_only": 8,
+      "agent_only": 7
+    }
+  }
+}

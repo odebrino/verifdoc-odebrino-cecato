@@ -1,0 +1,40 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "adapter_sha256": "0f5e600bdc16a5c504e9c92f89623f52d7fc44ff4dd4c6235d76880b6b4b5344",
+  "held_out_sha256": "62f1ac9a222a1bdee033d3320601763a8cf17492a3783a509bb432c568654b6d",
+  "baseline_sha256": "819d3fe91a388dbf39ac162fc22759ee08214a9097b5ddac90ab03d1cf926476",
+  "seed_training": 20261212,
+  "training": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "learning_rate": 0.0003,
+    "epochs": 3,
+    "targets": [
+      "q_proj",
+      "v_proj"
+    ],
+    "additional_training": false
+  },
+  "evaluation": {
+    "sampling": false,
+    "baseline_max_new_tokens": 100,
+    "follow_up_max_new_tokens": 128,
+    "cpu_dtype": "float32",
+    "cuda_dtype": "bfloat16",
+    "torch_cpu": "2.8.0+cu128",
+    "torch_cuda": "2.8.0+cu128",
+    "transformers": "4.57.6",
+    "peft": "0.18.1",
+    "full_held_out_count": 30,
+    "spot_check_ids": [
+      "H11-1",
+      "H11-2"
+    ],
+    "spot_check_caps": [
+      100,
+      128
+    ]
+  }
+}

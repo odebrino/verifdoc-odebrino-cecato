@@ -1,0 +1,15 @@
+\item[\texttt{T01}] \emph{API generation}. Imports corr and tries to reconstruct both readings as exact. Subtract the original values and query the propagated nominal value and standard deviation.
+\item[\texttt{T02}] \emph{Parsing}. Splits plus/minus notation at the plus sign and defaults omitted uncertainty to zero. Use ufloat\_fromstr to preserve the library's parsing conventions, including its default.
+\item[\texttt{T03}] \emph{API generation}. Imports nonexistent propagate and inverse\_variance\_weighted\_mean. Build independent scalars and compute the weighted mean with arithmetic.
+\item[\texttt{T04}] \emph{API generation}. Imports correlated, uses an unspecified atan2 and returns zero standard deviation. Use uncertainties.umath.atan2 and its degrees conversion on the original inputs.
+\item[\texttt{T05}] \emph{Propagation}. Passes a covariance matrix as the standard deviation of a scalar ufloat. Reconstruct the correlated inputs before taking the weighted sum.
+\item[\texttt{T06}] \emph{API generation}. Imports var and variances, then constructs lists instead of summed variance contributions. Group squared error\_components values by the independent variables' tags.
+\item[\texttt{T07}] \emph{Tool policy}. Requests typing and assumes a standard deviation of zero for every row. Use the allowed uncertainty package and sum each row before querying its nominal value and deviation.
+\item[\texttt{T08}] \emph{API generation}. Uses the ufloat factory as an isinstance type, and divides by a signed nominal value. Use the nominal\_value and std\_dev helpers and divide by the absolute nominal value.
+\item[\texttt{T09}] \emph{API generation}. Imports nonexistent correlated and correlated\_from\_correlation routines. Use correlated\_values\_norm with the full symmetric correlation matrix.
+\item[\texttt{T10}] \emph{API generation}. Imports nonexistent var and cov helpers from uncertainties. Extract the three required entries from covariance\_matrix([a, b]).
+\item[\texttt{T11}] \emph{API generation}. Imports std\_deviation and treats the ufloat factory as a type. Use unumpy.std\_devs followed by conversion to a list.
+\item[\texttt{T12}] \emph{Decoding length}. Hits the token cap, leaves an unclosed fence and does not finish the return expression. Use the documented umath.expm1 operation and return a short implementation.
+\item[\texttt{T13}] \emph{Formatting}. Wraps a general-purpose .2g representation in parentheses. Use the uncertainty-specific .2uS format for two uncertainty digits and shorthand.
+\item[\texttt{T14}] \emph{API generation}. Constructs the result through a nonexistent covariance helper. Use covariance\_matrix directly to retain input order and dimensions.
+\item[\texttt{T15}] \emph{Propagation}. Passes scalar values to wrap and omits the covariance contribution in the variance. Wrap a two-argument ratio with its partial derivatives, then apply it to the original scalars.

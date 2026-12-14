@@ -1,0 +1,93 @@
+{
+  "baseline_revision": "1749d2e348ab425417657d1fdda1aa59d35b0e1a",
+  "suites": [
+    "T07",
+    "T10",
+    "T14"
+  ],
+  "reference": {
+    "trials": 15,
+    "passed": 15
+  },
+  "empty": {
+    "trials": 15,
+    "passed": 0
+  },
+  "wrong_output_controls": [
+    {
+      "task": "T07",
+      "defect": "outer-tuple",
+      "passed_before": true,
+      "passed_after": false
+    },
+    {
+      "task": "T07",
+      "defect": "one-list-row",
+      "passed_before": true,
+      "passed_after": false
+    },
+    {
+      "task": "T10",
+      "defect": "outer-list",
+      "passed_before": true,
+      "passed_after": false
+    },
+    {
+      "task": "T10",
+      "defect": "empty-same-input",
+      "passed_before": true,
+      "passed_after": false
+    },
+    {
+      "task": "T14",
+      "defect": "outer-list",
+      "passed_before": true,
+      "passed_after": false
+    },
+    {
+      "task": "T14",
+      "defect": "tuple-matrix",
+      "passed_before": true,
+      "passed_after": false
+    },
+    {
+      "task": "T14",
+      "defect": "tuple-rows",
+      "passed_before": true,
+      "passed_after": false
+    },
+    {
+      "task": "T14",
+      "defect": "wrong-singleton",
+      "passed_before": true,
+      "passed_after": false
+    }
+  ],
+  "model_trial_replay": [
+    {
+      "file": "resultats/taches.jsonl",
+      "trials": 225,
+      "disagreements": 0
+    },
+    {
+      "file": "resultats/decoding.jsonl",
+      "trials": 300,
+      "disagreements": 0
+    },
+    {
+      "file": "resultats/quantization.jsonl",
+      "trials": 30,
+      "disagreements": 0
+    },
+    {
+      "file": "resultats/coding-budget/one-shot-256.jsonl",
+      "trials": 75,
+      "disagreements": 0
+    },
+    {
+      "file": "resultats/coding-budget/one-shot-320.jsonl",
+      "trials": 75,
+      "disagreements": 0
+    }
+  ]
+}

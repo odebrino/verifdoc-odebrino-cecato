@@ -1,0 +1,31 @@
+{
+  "source_preview": "from uncertainties import correlated",
+  "tokens": [
+    {
+      "step": 1,
+      "context_text": "from",
+      "token_id": 26230,
+      "token_piece": "Ġuncertainties",
+      "prob": 1.6895448990263805e-05,
+      "logprob_nat": -10.988466262817383
+    },
+    {
+      "step": 2,
+      "context_text": "from uncertainties",
+      "token_id": 752,
+      "token_piece": "Ġimport",
+      "prob": 1.334194226620554e-05,
+      "logprob_nat": -11.224597930908203
+    },
+    {
+      "step": 3,
+      "context_text": "from uncertainties import",
+      "token_id": 17829,
+      "token_piece": "Ġcorrelated",
+      "prob": 5.9556890015450096e-05,
+      "logprob_nat": -9.728578567504883
+    }
+  ],
+  "mean_nll_nats": 10.64721425374349,
+  "perplexity": 42075.22024992611
+}

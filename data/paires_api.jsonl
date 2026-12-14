@@ -1,0 +1,24 @@
+{"id":"P01","contexte":"To create a scalar variable with uncertainty in Python, call ","vrai":"uncertainties.ufloat","faux":"uncertainties.ufloat_from_data"}
+{"id":"P02","contexte":"To parse a string representation such as '1.25+/-0.03', call ","vrai":"uncertainties.ufloat_fromstr","faux":"uncertainties.ufloat_from_text"}
+{"id":"P03","contexte":"To extract the central value of a scalar that may carry uncertainty, call ","vrai":"uncertainties.nominal_value","faux":"uncertainties.central_value"}
+{"id":"P04","contexte":"To get the standard deviation of a scalar or 0.0 for a plain float, call ","vrai":"uncertainties.std_dev","faux":"uncertainties.std_error"}
+{"id":"P05","contexte":"To compute the covariance matrix of a list of uncertain numbers, call ","vrai":"uncertainties.covariance_matrix","faux":"uncertainties.cov_matrix"}
+{"id":"P06","contexte":"To construct correlated uncertain variables from means and a covariance matrix, call ","vrai":"uncertainties.correlated_values","faux":"uncertainties.correlated_ufloats"}
+{"id":"P07","contexte":"To construct correlated variables from (mean, std_dev) pairs and a correlation matrix, call ","vrai":"uncertainties.correlated_values_norm","faux":"uncertainties.correlated_values_corr"}
+{"id":"P08","contexte":"To compute the normalized pairwise correlation matrix of uncertain numbers, call ","vrai":"uncertainties.correlation_matrix","faux":"uncertainties.corr_matrix"}
+{"id":"P09","contexte":"To adapt a regular Python float function to accept uncertain inputs, call ","vrai":"uncertainties.wrap","faux":"uncertainties.wrap_function"}
+{"id":"P10","contexte":"To test whether an object carries uncertainty with isinstance(x, cls), use ","vrai":"uncertainties.UFloat","faux":"uncertainties.UncertainFloat"}
+{"id":"P11","contexte":"To compute how many standard deviations a value lies from a UFloat, call the method ","vrai":"uncertainties.UFloat.std_score","faux":"uncertainties.UFloat.z_score"}
+{"id":"P12","contexte":"To inspect each independent variable's contribution to the standard deviation, call ","vrai":"uncertainties.UFloat.error_components","faux":"uncertainties.UFloat.uncertainty_sources"}
+{"id":"P13","contexte":"To format an uncertain scalar using extended format specifications, call ","vrai":"uncertainties.core.format_ufloat","faux":"uncertainties.core.render_ufloat"}
+{"id":"P14","contexte":"When a negative standard deviation is passed, the library raises ","vrai":"uncertainties.core.NegativeStdDev","faux":"uncertainties.core.InvalidStdDevError"}
+{"id":"P15","contexte":"To compute the two-argument signed angle in radians for uncertain scalars, call ","vrai":"uncertainties.umath.atan2","faux":"uncertainties.umath.arctan2"}
+{"id":"P16","contexte":"To compute exp(x) - 1 accurately near zero for uncertain scalars, call ","vrai":"uncertainties.umath.expm1","faux":"uncertainties.umath.exp_minus_one"}
+{"id":"P17","contexte":"To convert an uncertain scalar angle from radians to degrees, call ","vrai":"uncertainties.umath.degrees","faux":"uncertainties.umath.rad2deg"}
+{"id":"P18","contexte":"To build a NumPy array of numbers with uncertainties, call ","vrai":"uncertainties.unumpy.uarray","faux":"uncertainties.unumpy.uncertain_array"}
+{"id":"P19","contexte":"To build an invertible matrix of numbers with uncertainties, call ","vrai":"uncertainties.unumpy.umatrix","faux":"uncertainties.unumpy.uncertain_matrix"}
+{"id":"P20","contexte":"To extract an array of nominal values from an array with uncertainties, call ","vrai":"uncertainties.unumpy.nominal_values","faux":"uncertainties.unumpy.means"}
+{"id":"P21","contexte":"To extract an array of standard deviations from a NumPy array, call ","vrai":"uncertainties.unumpy.std_devs","faux":"uncertainties.unumpy.uncertainties"}
+{"id":"P22","contexte":"To compute the Moore-Penrose pseudoinverse of an uncertain matrix, call ","vrai":"uncertainties.unumpy.ulinalg.pinv","faux":"uncertainties.unumpy.ulinalg.pseudoinv"}
+{"id":"P23","contexte":"To invert a square matrix containing numbers with uncertainties, call ","vrai":"uncertainties.unumpy.ulinalg.inv","faux":"uncertainties.unumpy.ulinalg.invert"}
+{"id":"P24","contexte":"To wrap a function taking and returning a single NumPy array, call ","vrai":"uncertainties.unumpy.core.wrap_array_func","faux":"uncertainties.unumpy.core.wrap_numpy_func"}

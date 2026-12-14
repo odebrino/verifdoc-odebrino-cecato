@@ -1,0 +1,5 @@
+{"id": "T01", "public": ["error", "error", "error", "error", "error"], "chosen": 1, "hit_before": false, "hit_after": false}
+{"id": "T04", "public": ["error", "error", "error", "error", "error"], "chosen": 1, "hit_before": false, "hit_after": false}
+{"id": "T05", "public": ["error", "error", "error", "error", "error"], "chosen": 1, "hit_before": false, "hit_after": false}
+{"id": "T06", "public": ["error", "error", "error", "error", "error"], "chosen": 1, "hit_before": false, "hit_after": false}
+{"id": "T09", "public": ["error", "blocked", "blocked", "blocked", "blocked"], "chosen": 1, "hit_before": false, "hit_after": false}
